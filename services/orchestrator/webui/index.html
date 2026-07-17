@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClosingThreads</title>
+    <meta name="theme-color" content="#01214d" />
+    <link rel="icon" type="image/svg+xml" href="/ui/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --navy: #01214d;
+        --blue: #126cad;
+        --blue-dark: #09538d;
+        --ink: #152238;
+        --muted: #5b6678;
+        --line: #ccd6e1;
+        --line-strong: #9dabbc;
+        --surface: #ffffff;
+        --surface-soft: #f5f7fa;
+        --surface-blue: #edf5fb;
+        --success: #157347;
+        --warning: #9a5a00;
+        --danger: #b42318;
+        --buyer: #2675c8;
+        --seller: #bf3f5f;
+        --landlord: #248461;
+        --tenant: #b26713;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-width: 320px; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background: var(--surface-soft);
+        color: var(--ink);
+      }
+      button, input, textarea, select {
+        font: inherit;
+      }
+      button {
+        min-height: 44px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #63aee5;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      .primary {
+        background: var(--blue);
+        color: #ffffff;
+      }
+      .primary:hover:not(:disabled) { background: var(--blue-dark); }
+      .secondary {
+        border-color: var(--line-strong);
+        background: var(--surface);
+        color: var(--navy);
+      }
+      .secondary:hover:not(:disabled) { background: var(--surface-blue); }
+      .quiet-button {
+        min-height: 36px;
+        padding: 6px 9px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--blue-dark);
+      }
+      .quiet-button:hover { background: var(--surface-blue); }
+      .button-link {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        padding: 6px 10px;
+        background: var(--surface);
+        color: var(--navy);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .button-link:hover { background: var(--surface-blue); }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 64px;
+        padding: 10px 24px;
+        background: var(--navy);
+        color: #ffffff;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+      }
+      .brand-mark {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        padding: 4px;
+        border-radius: 6px;
+        background: #ffffff;
+      }
+      .brand-mark img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .brand-name {
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .app-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .nav-tab {
+        min-height: 40px;
+        border-color: transparent;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 13px;
+      }
+      .nav-tab:hover,
+      .nav-tab[aria-current="page"] {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+      .app-view[hidden],
+      [hidden] { display: none !important; }
+      .system-alert {
+        margin-bottom: 18px;
+        border: 1px solid #efb3ad;
+        border-left: 4px solid var(--danger);
+        border-radius: 6px;
+        padding: 12px 14px;
+        background: #fff3f2;
+        color: #7a271a;
+      }
+      .system-alert.warning {
+        border-color: #e7c48a;
+        border-left-color: var(--warning);
+        background: #fff8eb;
+        color: #6f4300;
+      }
+      .page-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 22px;
+      }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 {
+        margin-bottom: 5px;
+        color: var(--navy);
+        font-size: 25px;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+      h2 {
+        margin-bottom: 0;
+        color: var(--navy);
+        font-size: 16px;
+        line-height: 1.3;
+        letter-spacing: 0;
+      }
+      h3 {
+        margin-bottom: 7px;
+        color: var(--navy);
+        font-size: 14px;
+        line-height: 1.35;
+        letter-spacing: 0;
+      }
+      .subhead,
+      .muted {
+        color: var(--muted);
+      }
+      .subhead {
+        margin-bottom: 0;
+        font-size: 14px;
+      }
+      .small { font-size: 12px; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        margin-bottom: 22px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .pipeline-step {
+        min-height: 48px;
+        padding: 9px 12px;
+        background: #e7ebf0;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .pipeline-step.active {
+        background: #d9ebf8;
+        color: var(--blue-dark);
+      }
+      .pipeline-step.done {
+        background: #dcefe5;
+        color: #0f5d39;
+      }
+      .pipeline-step span {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+
+      .queue-shell {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.4fr);
+        min-height: 520px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .queue-shell.empty {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 320px;
+      }
+      .queue-shell.empty .queue-panel { border-right: 0; }
+      .queue-panel {
+        min-width: 0;
+        border-right: 1px solid var(--line);
+      }
+      .section-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .filter-button {
+        min-height: 34px;
+        padding: 5px 9px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .filter-button.active {
+        background: var(--surface-blue);
+        color: var(--blue-dark);
+      }
+      .route-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 1px solid var(--line);
+      }
+      .route-lane {
+        min-width: 0;
+        padding: 10px 9px 9px;
+        border-top: 4px solid var(--line-strong);
+        border-right: 1px solid var(--line);
+      }
+      .route-lane:last-child { border-right: 0; }
+      .route-lane.buyer { border-top-color: var(--buyer); }
+      .route-lane.seller { border-top-color: var(--seller); }
+      .route-lane.landlord { border-top-color: var(--landlord); }
+      .route-lane.tenant { border-top-color: var(--tenant); }
+      .route-lane .name {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .route-lane .value {
+        margin-top: 2px;
+        color: var(--navy);
+        font-size: 20px;
+        font-weight: 750;
+      }
+      .queue-list {
+        max-height: 580px;
+        overflow: auto;
+      }
+      .queue-item {
+        display: block;
+        width: 100%;
+        min-height: 0;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        padding: 13px 16px;
+        background: var(--surface);
+        color: inherit;
+        text-align: left;
+      }
+      .queue-item:hover,
+      .queue-item.selected { background: var(--surface-blue); }
+      .queue-item.selected { box-shadow: inset 3px 0 0 var(--blue); }
+      .queue-item-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .queue-title {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .queue-action {
+        margin-bottom: 5px;
+        color: var(--ink);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .queue-meta {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .state-badge {
+        flex: 0 0 auto;
+        border-radius: 4px;
+        padding: 3px 6px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .state-action { background: #dcefe5; color: #0f5d39; }
+      .state-review { background: #fff0d5; color: #774600; }
+      .state-watching { background: #e5edf6; color: #31506f; }
+      .empty-state {
+        padding: 36px 24px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .empty-state strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--navy);
+      }
+
+      .detail-panel {
+        min-width: 0;
+        padding: 22px 24px 28px;
+      }
+      .detail-kicker {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .detail-title {
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+        color: var(--navy);
+        font-size: 21px;
+        line-height: 1.25;
+      }
+      .detail-meta {
+        margin-bottom: 22px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .detail-section {
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+      }
+      .next-action {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 4px 7px;
+        background: var(--surface-soft);
+        color: #3d4a5e;
+        font-size: 11px;
+      }
+      .plain-list {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .plain-list li { margin: 5px 0; }
+      .timeline {
+        position: relative;
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+        padding-left: 18px;
+      }
+      .timeline::before {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 5px;
+        width: 2px;
+        background: var(--line);
+        content: "";
+      }
+      .timeline-item {
+        position: relative;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .timeline-item::before {
+        position: absolute;
+        top: 5px;
+        left: -17px;
+        width: 8px;
+        height: 8px;
+        border: 2px solid var(--surface);
+        border-radius: 50%;
+        background: var(--line-strong);
+        content: "";
+      }
+      .timeline-item.origin::before { background: var(--blue); }
+      .recommend-only {
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .recent-runs {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+      .recent-list {
+        margin-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .recent-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        min-height: 48px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        padding: 8px 4px;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+      .recent-row:hover { background: var(--surface-blue); }
+      .recent-row strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .lab-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.8fr) minmax(420px, 1.2fr);
+        gap: 28px;
+      }
+      .lab-section {
+        min-width: 0;
+        padding-top: 16px;
+        border-top: 2px solid var(--navy);
+      }
+      label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--navy);
+        font-size: 12px;
+        font-weight: 750;
+      }
+      textarea,
+      input[type="search"],
+      input[type="number"] {
+        width: 100%;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      textarea {
+        min-height: 180px;
+        padding: 12px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      input[type="search"] {
+        min-height: 44px;
+        padding: 9px 11px;
+      }
+      input[type="number"] {
+        min-height: 40px;
+        padding: 7px 9px;
+      }
+      .action-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .action-row .muted {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .sample-results {
+        margin-top: 16px;
+      }
+      .answer-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .answer-count {
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .answer-count span {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+      .answer-count strong {
+        display: block;
+        margin-top: 3px;
+        color: var(--navy);
+        font-size: 20px;
+      }
+      .answer-list,
+      .question-list {
+        max-height: 620px;
+        overflow: auto;
+        border-top: 1px solid var(--line);
+      }
+      .answer-row,
+      .question-row {
+        padding: 11px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .question-name {
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+      }
+      .question-text {
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .cost-section {
+        margin-top: 32px;
+        padding-top: 18px;
+        border-top: 2px solid var(--navy);
+      }
+      .cost-inputs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .toggle-field {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 9px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .toggle-field input { width: 16px; height: 16px; margin: 0; }
+      .toggle-field label { margin: 0; cursor: pointer; }
+      .cost-table-wrap {
+        margin-top: 18px;
+        overflow-x: auto;
+      }
+      .cost-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .cost-table th,
+      .cost-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .cost-table th {
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+      .cost-total {
+        margin-top: 12px;
+        color: var(--navy);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .rules-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 10px;
+      }
+      .rules-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .yaml-editor {
+        min-height: 650px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        tab-size: 2;
+      }
+      details.system-details {
+        margin-bottom: 18px;
+        border-block: 1px solid var(--line);
+        padding-block: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--blue-dark);
+        font-size: 12px;
+        font-weight: 750;
+      }
+      .system-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .system-item {
+        border-left: 3px solid var(--line-strong);
+        padding: 6px 10px;
+      }
+      .system-item strong {
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      @media (max-width: 820px) {
+        header {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 8px;
+          padding: 10px 16px;
+        }
+        .app-nav { width: 100%; }
+        .nav-tab { flex: 1 1 0; padding: 8px 5px; }
+        main {
+          width: min(100% - 24px, 680px);
+          padding-top: 20px;
+        }
+        .page-head { align-items: stretch; flex-direction: column; gap: 14px; }
+        .page-head .primary { width: 100%; }
+        .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .queue-shell { grid-template-columns: minmax(0, 1fr); }
+        .queue-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+        .queue-list { max-height: 420px; }
+        .detail-panel { padding: 20px 16px 24px; }
+        .lab-grid { grid-template-columns: minmax(0, 1fr); }
+        .cost-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .recent-row { grid-template-columns: minmax(0, 1fr) auto; }
+        .recent-row .recent-duration { display: none; }
+      }
+
+      @media (max-width: 460px) {
+        .brand-name { font-size: 17px; }
+        .nav-tab { font-size: 12px; }
+        .section-toolbar { align-items: stretch; flex-direction: column; }
+        .route-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .route-lane:nth-child(2) { border-right: 0; }
+        .route-lane:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+        .action-row { align-items: stretch; flex-direction: column; }
+        .action-row button { width: 100%; }
+        .answer-summary { grid-template-columns: repeat(3, minmax(72px, 1fr)); }
+        .rules-toolbar { align-items: stretch; flex-direction: column; }
+        .rules-actions { display: grid; grid-template-columns: 1fr 1fr; }
+        .system-grid { grid-template-columns: minmax(0, 1fr); }
+        .cost-inputs { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#inbox" aria-label="ClosingThreads inbox">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="/ui/closingthreads-logo.svg" alt="" width="1495" height="1572" decoding="async" />
+        </span>
+        <span class="brand-name">ClosingThreads</span>
+      </a>
+      <nav class="app-nav" aria-label="Application sections">
+        <button class="nav-tab" type="button" data-view="inboxView" aria-current="page">Inbox</button>
+        <button class="nav-tab" type="button" data-view="questionsView">Questions</button>
+        <button class="nav-tab" type="button" data-view="rulesView">Workflow rules</button>
+      </nav>
+    </header>
+
+    <main>
+      <div id="systemAlert" class="system-alert" role="alert" hidden></div>
+
+      <section id="inboxView" class="app-view">
+        <div class="page-head">
+          <div>
+            <h1>Needs attention</h1>
+            <p id="sourceSummary" class="subhead">Checking latest messages...</p>
+          </div>
+          <button id="runAnalysis" class="primary" type="button" disabled>Analyze latest</button>
+        </div>
+
+        <div id="pipeline" class="pipeline" role="status" aria-live="polite" hidden>
+          <div class="pipeline-step" data-step="read"><span>1</span>Read messages</div>
+          <div class="pipeline-step" data-step="assess"><span>2</span>Assess signals</div>
+          <div class="pipeline-step" data-step="neighbors"><span>3</span>Check neighbors</div>
+          <div class="pipeline-step" data-step="route"><span>4</span>Route matters</div>
+        </div>
+
+        <div class="queue-shell empty">
+          <section class="queue-panel" aria-labelledby="queueHeading">
+            <div class="section-toolbar">
+              <h2 id="queueHeading">Signal queue</h2>
+              <div class="filter-tabs" aria-label="Queue filter">
+                <button class="filter-button active" type="button" data-filter="all">All</button>
+                <button class="filter-button" type="button" data-filter="action">Action</button>
+                <button class="filter-button" type="button" data-filter="review">Review</button>
+                <button class="filter-button" type="button" data-filter="watching">Watching</button>
+              </div>
+            </div>
+            <div id="routeSummary" class="route-strip" aria-label="Detected routes"></div>
+            <div id="queueList" class="queue-list" aria-live="polite">
+              <div class="empty-state"><strong>Loading recent analysis</strong></div>
+            </div>
+          </section>
+
+          <aside id="matterDetail" class="detail-panel" tabindex="-1" aria-live="polite" hidden>
+            <div class="empty-state">
+              <strong>No signal selected</strong>
+              Select a matter from the queue to inspect its evidence and recommendation.
+            </div>
+          </aside>
+        </div>
+
+        <section class="recent-runs" aria-labelledby="recentHeading">
+          <div class="section-toolbar" style="padding:0 0 8px; border:0;">
+            <h2 id="recentHeading">Recent analyses</h2>
+            <button id="refreshHistory" class="quiet-button" type="button">Refresh</button>
+          </div>
+          <div id="historyList" class="recent-list">
+            <div class="empty-state"><strong>Loading history</strong></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="questionsView" class="app-view" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Assessment questions</h1>
+            <p id="questionCount" class="subhead">Loading questions...</p>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <section class="lab-section" aria-labelledby="testMessageHeading">
+            <h2 id="testMessageHeading">Test a message</h2>
+            <label for="sampleMessage" style="margin-top:16px;">Message text</label>
+            <textarea id="sampleMessage" placeholder="Paste one message or conversation"></textarea>
+            <div class="action-row">
+              <button id="runSample" class="primary" type="button">Analyze message</button>
+              <span id="sampleStatus" class="muted small" role="status" aria-live="polite"></span>
+            </div>
+            <div id="sampleResults" class="sample-results" hidden></div>
+          </section>
+
+          <section class="lab-section" aria-labelledby="questionReferenceHeading">
+            <div class="section-toolbar" style="padding:0 0 12px; border:0;">
+              <h2 id="questionReferenceHeading">Question reference</h2>
+              <span id="questionVisibleCount" class="muted small"></span>
+            </div>
+            <label for="questionSearch">Search questions</label>
+            <input id="questionSearch" type="search" placeholder="Search by name or wording" />
+            <div id="questionList" class="question-list" style="margin-top:12px;"></div>
+          </section>
+        </div>
+
+        <section class="cost-section" aria-labelledby="costHeading">
+          <div class="section-toolbar" style="padding:0 0 10px; border:0;">
+            <div>
+              <h2 id="costHeading">Corpus cost estimate</h2>
+              <p id="costStatus" class="subhead" role="status" aria-live="polite"></p>
+            </div>
+            <button id="calculateCost" class="secondary" type="button">Recalculate</button>
+          </div>
+          <div class="cost-inputs">
+            <div><label for="costEmails">Emails</label><input id="costEmails" type="number" min="0" step="1000" value="250000" /></div>
+            <div><label for="costSMS">SMS messages</label><input id="costSMS" type="number" min="0" step="1000" value="250000" /></div>
+            <div><label for="costQuestions">Questions per message</label><input id="costQuestions" type="number" min="1" step="1" value="226" /></div>
+            <div><label for="costRetry">Retry rate</label><input id="costRetry" type="number" min="0" max="1" step="0.01" value="0.02" /></div>
+            <div><label for="costEmailTokens">Fallback email tokens</label><input id="costEmailTokens" type="number" min="0" step="10" value="300" /></div>
+            <div><label for="costSMSTokens">Fallback SMS tokens</label><input id="costSMSTokens" type="number" min="0" step="10" value="40" /></div>
+            <div><label for="costOverhead">Fallback overhead per question</label><input id="costOverhead" type="number" min="0" step="10" value="300" /></div>
+            <div class="toggle-field"><input id="costUseObserved" type="checkbox" checked /><label for="costUseObserved">Use observed OpenAI usage</label></div>
+          </div>
+          <div id="costResult" class="cost-table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="rulesView" class="app-view" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Workflow rules</h1>
+            <p class="subhead">Recommend-only actions for buyer, seller, landlord, and tenant timelines.</p>
+          </div>
+        </div>
+
+        <details class="system-details">
+          <summary>Connections</summary>
+          <div class="system-grid">
+            <div class="system-item">
+              <strong>OpenAI</strong>
+              <span id="openAIDetail" class="small muted">Checking...</span>
+            </div>
+            <div class="system-item">
+              <strong>ClosingThreads Postgres</strong>
+              <span id="postgresDetail" class="small muted">Checking...</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="rules-toolbar">
+          <div id="workflowStatus" class="small muted" role="status" aria-live="polite"></div>
+          <div class="rules-actions">
+            <a class="button-link" href="/.well-known/skills.md" target="_blank" rel="noreferrer">Skill reference</a>
+            <button id="reloadWorkflow" class="secondary" type="button">Reload</button>
+            <button id="saveWorkflow" class="primary" type="button">Save rules</button>
+          </div>
+        </div>
+        <label for="workflowYamlEditor">YAML configuration</label>
+        <textarea id="workflowYamlEditor" class="yaml-editor" spellcheck="false"></textarea>
+
+      </section>
+    </main>
+
+    <script>
+      const app = {
+        questions: [],
+        history: [],
+        historyLoaded: false,
+        flow: null,
+        crawl: null,
+        queue: [],
+        filter: 'all',
+        selectedID: '',
+        openAI: null,
+        postgres: null,
+        workflowLoaded: false,
+        costLoaded: false,
+      };
+
+      const byID = (id) => document.getElementById(id);
+      const asList = (value) => Array.isArray(value) ? value : [];
+      const humanize = (value) => String(value || '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (character) => character.toUpperCase());
+
+      const routeName = (value) => ({
+        buy: 'Buyer',
+        buyer: 'Buyer',
+        sell: 'Seller',
+        seller: 'Seller',
+        lease_out: 'Landlord',
+        landlord: 'Landlord',
+        lease_in: 'Tenant',
+        tenant: 'Tenant',
+        uncertain: 'Needs review',
+      }[value] || humanize(value) || 'Unassigned');
+
+      const routeKey = (value) => ({
+        buy: 'buyer',
+        buyer: 'buyer',
+        sell: 'seller',
+        seller: 'seller',
+        lease_out: 'landlord',
+        landlord: 'landlord',
+        lease_in: 'tenant',
+        tenant: 'tenant',
+      }[value] || 'uncertain');
+
+      const formatDate = (value) => {
+        if (!value) return '';
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) return String(value);
+        return parsed.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      };
+
+      const formatDuration = (value) => {
+        const ms = Number(value || 0);
+        if (!Number.isFinite(ms) || ms <= 0) return '';
+        if (ms < 1000) return `${Math.round(ms)} ms`;
+        if (ms < 60000) return `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0)} s`;
+        return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
+      };
+
+      const requestJSON = async (url, options = {}) => {
+        const response = await fetch(url, { cache: 'no-store', ...options });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = data.details || {};
+          throw new Error(detail.stderr || detail.error || detail.stdout || data.error || `HTTP ${response.status}`);
+        }
+        return data;
+      };
+
+      const showAlert = (message, warning = false) => {
+        const alert = byID('systemAlert');
+        if (!message) {
+          alert.hidden = true;
+          alert.textContent = '';
+          return;
+        }
+        alert.textContent = message;
+        alert.classList.toggle('warning', warning);
+        alert.hidden = false;
+      };
+
+      const showView = (viewID) => {
+        document.querySelectorAll('.app-view').forEach((view) => {
+          view.hidden = view.id !== viewID;
+        });
+        document.querySelectorAll('.nav-tab').forEach((button) => {
+          if (button.dataset.view === viewID) {
+            button.setAttribute('aria-current', 'page');
+          } else {
+            button.removeAttribute('aria-current');
+          }
+        });
+        if (viewID === 'inboxView') {
+          refreshHealth();
+          if (!app.historyLoaded) loadHistory(true);
+        } else {
+          showAlert('');
+        }
+        if (viewID === 'questionsView' && app.questions.length === 0) loadQuestions();
+        if (viewID === 'questionsView' && !app.costLoaded) calculateCost();
+        if (viewID === 'rulesView' && !app.workflowLoaded) loadWorkflow();
+      };
+
+      const refreshHealth = async () => {
+        const [openAIResult, postgresResult] = await Promise.allSettled([
+          requestJSON('/api/openai/status'),
+          requestJSON('/api/postgres/status'),
+        ]);
+        app.openAI = openAIResult.status === 'fulfilled' ? openAIResult.value : { status: 'error', message: openAIResult.reason.message };
+        app.postgres = postgresResult.status === 'fulfilled' ? postgresResult.value : { status: 'error', message: postgresResult.reason.message };
+
+        const openAIOK = app.openAI.status === 'ok';
+        const postgresOK = app.postgres.status === 'ok';
+        const eventCount = Number(app.postgres.event_count || 0);
+        byID('runAnalysis').disabled = !openAIOK || !postgresOK || eventCount === 0;
+        byID('openAIDetail').textContent = openAIOK
+          ? `Connected | ${app.openAI.model || 'model configured'}`
+          : (app.openAI.message || 'Unavailable');
+        byID('postgresDetail').textContent = postgresOK
+          ? `${eventCount} messages${app.postgres.latest_event_at ? ` | latest ${formatDate(app.postgres.latest_event_at)}` : ''}`
+          : (app.postgres.message || 'Unavailable');
+
+        let alertMessage = '';
+        if (!openAIOK) {
+          byID('sourceSummary').textContent = 'Analysis is unavailable';
+          alertMessage = app.openAI.message || 'OpenAI is unavailable.';
+        } else if (!postgresOK) {
+          byID('sourceSummary').textContent = 'Message source is unavailable';
+          alertMessage = app.postgres.message || 'ClosingThreads Postgres is unavailable.';
+        } else if (eventCount === 0) {
+          byID('sourceSummary').textContent = 'No messages have been ingested yet';
+        } else {
+          byID('sourceSummary').textContent = `${eventCount} messages${app.postgres.latest_event_at ? ` | latest ${formatDate(app.postgres.latest_event_at)}` : ''}`;
+        }
+        if (!byID('inboxView').hidden) showAlert(alertMessage);
+      };
+
+      const setPipeline = (activeStep, complete = false) => {
+        const pipeline = byID('pipeline');
+        const order = ['read', 'assess', 'neighbors', 'route'];
+        pipeline.hidden = false;
+        const activeIndex = order.indexOf(activeStep);
+        pipeline.querySelectorAll('.pipeline-step').forEach((step) => {
+          const index = order.indexOf(step.dataset.step);
+          step.classList.toggle('active', !complete && index === activeIndex);
+          step.classList.toggle('done', complete || index < activeIndex);
+        });
+      };
+
+      const stateForRow = (row) => {
+        const recommendations = asList(row.workflow_recommendations);
+        const missing = recommendations.some((item) => asList(item.missing_details).length > 0 || item.status === 'needs_more_detail');
+        if (asList(row.conflicts).length > 0 || missing || asList(row.candidate_flows).length > 1) return 'review';
+        if (recommendations.length > 0 || asList(row.document_recommendations).length > 0) return 'action';
+        return 'watching';
+      };
+
+      const nextActionForRow = (row, state) => {
+        const recommendation = asList(row.workflow_recommendations)[0] || {};
+        const watch = asList(row.watch_signals)[0] || {};
+        if (state === 'review') {
+          const missing = asList(recommendation.missing_details);
+          if (missing.length) return `Confirm ${missing.map(humanize).join(', ')}`;
+          if (asList(row.conflicts).length) return 'Review conflicting transaction signals';
+          return 'Confirm the client role and transaction stage';
+        }
+        if (recommendation.recommended_action) return recommendation.recommended_action;
+        if (recommendation.title) return recommendation.title;
+        if (watch.title) return watch.title;
+        if (row.selected_stage) return `Monitor ${humanize(row.selected_stage)}`;
+        return 'Keep watching for a concrete next step';
+      };
+
+      const buildQueue = (flow, crawl) => {
+        const crawlByEvent = new Map();
+        asList(crawl?.crawls).forEach((item) => {
+          const eventID = item?.origin?.event_id;
+          if (eventID) crawlByEvent.set(eventID, item);
+        });
+        const rank = { action: 0, review: 1, watching: 2 };
+        return asList(flow?.results)
+          .filter((row) => row && asList(row.suppression_reasons).length === 0)
+          .filter((row) => row.selected_flow || asList(row.workflow_recommendations).length || asList(row.watch_signals).length || asList(row.conflicts).length)
+          .map((row, index) => {
+            const state = stateForRow(row);
+            const crawlItem = crawlByEvent.get(row.event_id) || null;
+            const route = routeKey(crawlItem?.traffic_cop?.route || row.selected_flow);
+            return {
+              id: row.event_id || `${flow.run_id || 'run'}-${index}`,
+              state,
+              route,
+              row,
+              crawl: crawlItem,
+              action: nextActionForRow(row, state),
+            };
+          })
+          .sort((a, b) => {
+            const stateDiff = rank[a.state] - rank[b.state];
+            if (stateDiff !== 0) return stateDiff;
+            return String(b.row.occurred_at || '').localeCompare(String(a.row.occurred_at || ''));
+          });
+      };
+
+      const renderRouteSummary = () => {
+        const target = byID('routeSummary');
+        target.replaceChildren();
+        ['buyer', 'seller', 'landlord', 'tenant'].forEach((route) => {
+          const lane = document.createElement('div');
+          lane.className = `route-lane ${route}`;
+          const name = document.createElement('div');
+          name.className = 'name';
+          name.textContent = routeName(route);
+          const value = document.createElement('div');
+          value.className = 'value';
+          value.textContent = String(app.queue.filter((item) => item.route === route).length);
+          lane.append(name, value);
+          target.appendChild(lane);
+        });
+      };
+
+      const stateLabel = (state) => ({ action: 'Needs action', review: 'Needs review', watching: 'Watching' }[state] || humanize(state));
+
+      const renderQueue = () => {
+        renderRouteSummary();
+        const target = byID('queueList');
+        const shell = document.querySelector('.queue-shell');
+        const detail = byID('matterDetail');
+        shell.classList.toggle('empty', app.queue.length === 0);
+        detail.hidden = app.queue.length === 0;
+        target.replaceChildren();
+        const visible = app.filter === 'all' ? app.queue : app.queue.filter((item) => item.state === app.filter);
+        if (visible.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const title = document.createElement('strong');
+          title.textContent = app.queue.length === 0
+            ? (app.flow ? 'No transaction signals found' : 'No ClosingThreads analysis yet')
+            : `No ${stateLabel(app.filter).toLowerCase()} items`;
+          const copy = document.createTextNode(app.queue.length === 0
+            ? (app.flow
+              ? 'Recent analysis did not produce an actionable, review, or watch item.'
+              : 'New message analysis will appear here.')
+            : 'Choose another queue filter.');
+          empty.append(title, copy);
+          target.appendChild(empty);
+          detail.innerHTML = '<div class="empty-state"><strong>No signal selected</strong></div>';
+          return;
+        }
+        if (!visible.some((item) => item.id === app.selectedID)) app.selectedID = visible[0].id;
+        visible.forEach((item) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `queue-item${item.id === app.selectedID ? ' selected' : ''}`;
+          const top = document.createElement('div');
+          top.className = 'queue-item-top';
+          const badge = document.createElement('span');
+          badge.className = `state-badge state-${item.state}`;
+          badge.textContent = stateLabel(item.state);
+          const title = document.createElement('span');
+          title.className = 'queue-title';
+          title.textContent = [routeName(item.route), humanize(item.row.selected_stage)].filter(Boolean).join(' | ');
+          const action = document.createElement('div');
+          action.className = 'queue-action';
+          action.textContent = item.action;
+          const meta = document.createElement('div');
+          meta.className = 'queue-meta';
+          meta.textContent = [item.row.contact_handle, item.row.subject, formatDate(item.row.occurred_at)].filter(Boolean).join(' | ');
+          top.append(badge, title);
+          button.append(top, action, meta);
+          button.addEventListener('click', () => {
+            app.selectedID = item.id;
+            renderQueue();
+            renderDetail(item);
+            if (window.innerWidth <= 820) byID('matterDetail').focus();
+          });
+          target.appendChild(button);
+        });
+        renderDetail(visible.find((item) => item.id === app.selectedID) || visible[0]);
+      };
+
+      const appendChips = (target, values) => {
+        const list = document.createElement('div');
+        list.className = 'chip-list';
+        asList(values).slice(0, 12).forEach((value) => {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = humanize(value);
+          list.appendChild(chip);
+        });
+        target.appendChild(list);
+      };
+
+      const appendListSection = (target, title, values) => {
+        const items = asList(values).filter(Boolean);
+        if (items.length === 0) return;
+        const section = document.createElement('section');
+        section.className = 'detail-section';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        const list = document.createElement('ul');
+        list.className = 'plain-list';
+        items.forEach((value) => {
+          const item = document.createElement('li');
+          item.textContent = value;
+          list.appendChild(item);
+        });
+        section.append(heading, list);
+        target.appendChild(section);
+      };
+
+      const renderDetail = (item) => {
+        const target = byID('matterDetail');
+        target.replaceChildren();
+        if (!item) {
+          target.innerHTML = '<div class="empty-state"><strong>No signal selected</strong></div>';
+          return;
+        }
+        const row = item.row;
+        const recommendation = asList(row.workflow_recommendations)[0] || {};
+        const kicker = document.createElement('div');
+        kicker.className = 'detail-kicker';
+        kicker.textContent = `${stateLabel(item.state)} | ${routeName(item.route)}`;
+        const title = document.createElement('h2');
+        title.className = 'detail-title';
+        title.textContent = row.subject || row.contact_handle || `${routeName(item.route)} matter`;
+        const meta = document.createElement('div');
+        meta.className = 'detail-meta';
+        meta.textContent = [row.contact_handle, humanize(row.selected_stage), formatDate(row.occurred_at)].filter(Boolean).join(' | ');
+        target.append(kicker, title, meta);
+
+        const actionSection = document.createElement('section');
+        actionSection.className = 'detail-section';
+        const actionHeading = document.createElement('h3');
+        actionHeading.textContent = 'Recommended next action';
+        const action = document.createElement('div');
+        action.className = 'next-action';
+        action.textContent = item.action;
+        actionSection.append(actionHeading, action);
+        if (recommendation.why) {
+          const why = document.createElement('p');
+          why.className = 'muted small';
+          why.style.margin = '8px 0 0';
+          why.textContent = recommendation.why;
+          actionSection.appendChild(why);
+        }
+        target.appendChild(actionSection);
+
+        appendListSection(target, 'Needs confirmation', asList(recommendation.missing_details).map(humanize));
+        appendListSection(target, 'Needs matrix assessment', asList(item.crawl?.assessment_needed_event_ids));
+        appendListSection(target, 'Conflicts', asList(row.conflicts));
+        appendListSection(target, 'Business goal', recommendation.goal ? [humanize(recommendation.goal)] : []);
+        appendListSection(target, 'Recommended documents', asList(recommendation.recommended_documents).map(humanize));
+        appendListSection(target, 'Tool candidates', asList(recommendation.tool_candidates).map(humanize));
+
+        const evidence = [...asList(recommendation.evidence_labels), ...asList(row.positive_labels)];
+        if (evidence.length) {
+          const evidenceSection = document.createElement('section');
+          evidenceSection.className = 'detail-section';
+          const evidenceHeading = document.createElement('h3');
+          evidenceHeading.textContent = 'Supporting signals';
+          evidenceSection.appendChild(evidenceHeading);
+          appendChips(evidenceSection, [...new Set(evidence)]);
+          target.appendChild(evidenceSection);
+        }
+
+        const timelineSection = document.createElement('section');
+        timelineSection.className = 'detail-section';
+        const timelineHeading = document.createElement('h3');
+        const appliedRadius = Number(item.crawl?.applied_radius || 1);
+        timelineHeading.textContent = `Adjacent context | N+${appliedRadius}`;
+        const timeline = document.createElement('div');
+        timeline.className = 'timeline';
+        const selectedMessages = asList(item.crawl?.selected_messages);
+        const timelineMessages = selectedMessages.length
+          ? selectedMessages
+          : [{ ...row, offset: 0 }, ...asList(item.crawl?.useful_neighbors)];
+        timelineMessages.forEach((neighbor) => {
+          const node = document.createElement('div');
+          node.className = `timeline-item${Number(neighbor.offset || 0) === 0 ? ' origin' : ''}`;
+          node.textContent = [
+            formatDate(neighbor.occurred_at),
+            String(neighbor.kind || '').toUpperCase(),
+            neighbor.subject || neighbor.event_id,
+            Number(neighbor.offset || 0) === 0 ? 'Origin' : humanize(neighbor.relation),
+          ].filter(Boolean).join(' | ');
+          timeline.appendChild(node);
+        });
+        timelineSection.appendChild(timelineHeading);
+        if (item.crawl?.expansion_reason) {
+          const reason = document.createElement('p');
+          reason.className = 'muted small';
+          reason.textContent = item.crawl.expansion_reason;
+          timelineSection.appendChild(reason);
+        }
+        timelineSection.appendChild(timeline);
+        target.appendChild(timelineSection);
+
+        const partnerRows = asList(item.crawl?.partner_candidates).map((candidate) => {
+          const roles = asList(candidate.role_labels).map(humanize).join(', ');
+          const matches = asList(candidate.shared_transaction_details)
+            .map((detail) => `${humanize(detail.type)}: ${detail.value}`)
+            .join(', ');
+          return [candidate.subject || candidate.event_id, roles, matches, `${Math.round(Number(candidate.confidence || 0) * 100)}% review match`]
+            .filter(Boolean)
+            .join(' | ');
+        });
+        appendListSection(target, 'Potential partner conversations', partnerRows);
+
+        const notice = document.createElement('p');
+        notice.className = 'recommend-only';
+        notice.textContent = 'Recommendation only. No documents, messages, or tools were sent.';
+        target.appendChild(notice);
+      };
+
+      const renderAnalysis = (flow, crawl) => {
+        app.flow = flow;
+        app.crawl = crawl;
+        app.queue = buildQueue(flow, crawl);
+        app.selectedID = app.queue[0]?.id || '';
+        renderQueue();
+        const run = app.history.find((item) => item.run_id === flow?.run_id);
+        if (run) run.active = true;
+      };
+
+      const loadAnalysisRun = async (runID, showProgress = true) => {
+        try {
+          if (showProgress) setPipeline('route');
+          const [flow, crawl] = await Promise.all([
+            requestJSON(`/api/flow-recognition/${encodeURIComponent(runID)}`),
+            requestJSON(`/api/signal-crawl?run_id=${encodeURIComponent(runID)}`),
+          ]);
+          renderAnalysis(flow, crawl);
+          if (showProgress) {
+            setPipeline('route', true);
+            window.setTimeout(() => { byID('pipeline').hidden = true; }, 800);
+          }
+        } catch (error) {
+          if (showProgress) byID('pipeline').hidden = true;
+          showAlert(`Could not open analysis: ${error.message}`);
+        }
+      };
+
+      const renderHistory = () => {
+        const target = byID('historyList');
+        target.replaceChildren();
+        const currentRuns = app.history.filter((run) => run.source === 'closingthreads');
+        if (currentRuns.length === 0) {
+          target.innerHTML = '<div class="empty-state"><strong>No ClosingThreads analyses yet</strong></div>';
+          return;
+        }
+        currentRuns.slice(0, 8).forEach((run) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'recent-row';
+          const title = document.createElement('strong');
+          title.textContent = formatDate(run.created_at) || run.run_id;
+          const count = document.createElement('span');
+          count.className = 'muted small';
+          count.textContent = `${run.result_count || 0} assessed`;
+          const duration = document.createElement('span');
+          duration.className = 'muted small recent-duration';
+          duration.textContent = formatDuration(run.duration_ms);
+          button.append(title, count, duration);
+          button.addEventListener('click', () => loadAnalysisRun(run.run_id));
+          target.appendChild(button);
+        });
+      };
+
+      const loadHistory = async (openLatest = false) => {
+        try {
+          const data = await requestJSON('/api/flow-recognition');
+          app.history = asList(data.runs).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+          app.historyLoaded = true;
+          renderHistory();
+          const latestClosingThreads = app.history.find((run) => run.source === 'closingthreads');
+          if (openLatest && latestClosingThreads) await loadAnalysisRun(latestClosingThreads.run_id, false);
+          if (openLatest && !latestClosingThreads) {
+            app.flow = null;
+            app.queue = [];
+            renderQueue();
+          }
+        } catch (error) {
+          byID('historyList').innerHTML = `<div class="empty-state"><strong>History unavailable</strong>${error.message}</div>`;
+        }
+      };
+
+      const runAnalysis = async () => {
+        const button = byID('runAnalysis');
+        button.disabled = true;
+        button.textContent = 'Analyzing...';
+        showAlert('');
+        setPipeline('read');
+        const started = performance.now();
+        const progress = window.setInterval(() => {
+          const elapsed = performance.now() - started;
+          setPipeline(elapsed < 2500 ? 'read' : 'assess');
+        }, 600);
+        try {
+          const flow = await requestJSON('/api/flow-recognition/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source: 'closingthreads', mode: 'batch', limit: 25, window_size: 10 }),
+          });
+          setPipeline('neighbors');
+          const crawl = await requestJSON(`/api/signal-crawl?run_id=${encodeURIComponent(flow.run_id)}`);
+          setPipeline('route');
+          renderAnalysis(flow, crawl);
+          await loadHistory(false);
+          setPipeline('route', true);
+          window.setTimeout(() => { byID('pipeline').hidden = true; }, 1000);
+        } catch (error) {
+          byID('pipeline').hidden = true;
+          showAlert(`Analysis failed: ${error.message}`);
+        } finally {
+          window.clearInterval(progress);
+          button.textContent = 'Analyze latest';
+          await refreshHealth();
+        }
+      };
+
+      const loadQuestions = async () => {
+        try {
+          const data = await requestJSON('/api/questions');
+          app.questions = asList(data.questions);
+          byID('questionCount').textContent = `${app.questions.length} deterministic yes, no, or uncertain checks`;
+          byID('costQuestions').value = String(app.questions.length);
+          renderQuestions();
+        } catch (error) {
+          byID('questionCount').textContent = `Questions unavailable: ${error.message}`;
+        }
+      };
+
+      const renderQuestions = () => {
+        const query = byID('questionSearch').value.trim().toLowerCase();
+        const matches = app.questions.filter((item) => !query || `${item.id} ${item.feature} ${item.question}`.toLowerCase().includes(query));
+        const visible = matches.slice(0, 40);
+        byID('questionVisibleCount').textContent = `Showing ${visible.length} of ${matches.length}`;
+        const target = byID('questionList');
+        target.replaceChildren();
+        visible.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'question-row';
+          const name = document.createElement('div');
+          name.className = 'question-name';
+          name.textContent = item.feature || item.id;
+          const text = document.createElement('div');
+          text.className = 'question-text';
+          text.textContent = item.question;
+          row.append(name, text);
+          target.appendChild(row);
+        });
+        if (visible.length === 0) target.innerHTML = '<div class="empty-state"><strong>No matching questions</strong></div>';
+      };
+
+      const costInputNumber = (id) => Number(byID(id).value || 0);
+      const formatInteger = (value) => new Intl.NumberFormat().format(Number(value || 0));
+      const formatUSD = (value) => new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 2,
+      }).format(Number(value || 0));
+
+      const renderCost = (data) => {
+        const target = byID('costResult');
+        target.replaceChildren();
+        const totals = data.totals || {};
+        const basis = data.usage_basis || {};
+        const basisLabel = basis.source === 'observed_openai'
+          ? `observed OpenAI usage (${formatInteger(basis.sample_count)} runs)`
+          : basis.source === 'mixed_observed_and_fallback'
+            ? `observed + fallback usage (${formatInteger(basis.sample_count)} runs)`
+            : 'fallback token assumptions';
+        byID('costStatus').textContent = [
+          `${formatInteger(totals.messages)} messages`,
+          `${formatInteger(totals.base_question_calls)} base calls`,
+          `${formatInteger(totals.batch_files_at_50000_requests)} batch files`,
+          basisLabel,
+          data.pricing?.as_of ? `pricing ${data.pricing.as_of}` : '',
+        ].filter(Boolean).join(' | ');
+
+        const table = document.createElement('table');
+        table.className = 'cost-table';
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        ['Model', 'Processing', 'Input', 'Output', 'Estimated total'].forEach((label) => {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = label;
+          headRow.appendChild(cell);
+        });
+        head.appendChild(headRow);
+        const body = document.createElement('tbody');
+        asList(data.scenarios).forEach((scenario) => {
+          const row = document.createElement('tr');
+          [
+            scenario.model,
+            humanize(scenario.processing),
+            formatUSD(scenario.estimated_input_cost_usd),
+            formatUSD(scenario.estimated_output_cost_usd),
+            formatUSD(scenario.estimated_total_cost_usd),
+          ].forEach((value) => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+          body.appendChild(row);
+        });
+        table.append(head, body);
+        const usage = document.createElement('div');
+        usage.className = 'cost-total';
+        usage.textContent = `${formatInteger(totals.expected_input_tokens)} input tokens | ${formatInteger(totals.expected_output_tokens)} output tokens after expected retries`;
+        target.append(table, usage);
+      };
+
+      const calculateCost = async () => {
+        const button = byID('calculateCost');
+        button.disabled = true;
+        byID('costStatus').textContent = 'Calculating...';
+        try {
+          const data = await requestJSON('/api/signals/estimate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email_count: costInputNumber('costEmails'),
+              sms_count: costInputNumber('costSMS'),
+              question_count: costInputNumber('costQuestions'),
+              retry_rate: costInputNumber('costRetry'),
+              average_email_tokens: costInputNumber('costEmailTokens'),
+              average_sms_tokens: costInputNumber('costSMSTokens'),
+              prompt_overhead_tokens: costInputNumber('costOverhead'),
+              use_observed_usage: byID('costUseObserved').checked,
+            }),
+          });
+          renderCost(data);
+          app.costLoaded = true;
+        } catch (error) {
+          byID('costStatus').textContent = `Estimate failed: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+      const parseAgentOutput = (data) => {
+        if (data?.output && typeof data.output === 'object') return data.output;
+        if (data?.stdout) {
+          try { return JSON.parse(data.stdout); } catch (_) { return {}; }
+        }
+        return {};
+      };
+
+      const renderSampleResults = (answers) => {
+        const target = byID('sampleResults');
+        target.replaceChildren();
+        target.hidden = false;
+        const counts = { yes: 0, no: 0, uncertain: 0 };
+        asList(answers).forEach((item) => {
+          const answer = String(item.answer || '').toLowerCase();
+          if (answer === 'yes') counts.yes += 1;
+          else if (answer === 'no') counts.no += 1;
+          else counts.uncertain += 1;
+        });
+        const summary = document.createElement('div');
+        summary.className = 'answer-summary';
+        [['Yes', counts.yes], ['No', counts.no], ['Uncertain', counts.uncertain]].forEach(([label, value]) => {
+          const box = document.createElement('div');
+          box.className = 'answer-count';
+          const name = document.createElement('span');
+          name.textContent = label;
+          const number = document.createElement('strong');
+          number.textContent = String(value);
+          box.append(name, number);
+          summary.appendChild(box);
+        });
+        target.appendChild(summary);
+        const notable = asList(answers).filter((item) => String(item.answer || '').toLowerCase() !== 'no');
+        const list = document.createElement('div');
+        list.className = 'answer-list';
+        notable.slice(0, 50).forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'answer-row';
+          const title = document.createElement('strong');
+          title.textContent = humanize(item.feature || item.id);
+          const detail = document.createElement('div');
+          detail.className = 'muted small';
+          detail.textContent = `${humanize(item.answer || 'uncertain')} | ${item.question || ''}`;
+          row.append(title, detail);
+          list.appendChild(row);
+        });
+        if (notable.length === 0) list.innerHTML = '<div class="empty-state"><strong>No positive or uncertain signals</strong></div>';
+        target.appendChild(list);
+      };
+
+      const runSample = async () => {
+        const text = byID('sampleMessage').value.trim();
+        const button = byID('runSample');
+        const status = byID('sampleStatus');
+        if (!text) {
+          status.textContent = 'Enter a message first.';
+          byID('sampleMessage').focus();
+          return;
+        }
+        if (app.questions.length === 0) await loadQuestions();
+        button.disabled = true;
+        button.textContent = 'Analyzing...';
+        const started = performance.now();
+        const timer = window.setInterval(() => {
+          status.textContent = `${((performance.now() - started) / 1000).toFixed(0)} s elapsed`;
+        }, 1000);
+        try {
+          const data = await requestJSON('/agents/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              category: 'labeller',
+              agent: 'openai_matrix',
+              input: { text, metadata: { source: 'webui_test', questions: app.questions } },
+              timeout_ms: 900000,
+              env: { OPENAI_CONCURRENCY: '8', OPENAI_TIMEOUT_SECONDS: '100', OPENAI_ENUM_RETRIES: '2' },
+            }),
+          });
+          const output = parseAgentOutput(data);
+          const answers = output?.output?.answers || output?.answers || [];
+          renderSampleResults(answers);
+          status.textContent = `${answers.length} questions | ${formatDuration(data.duration_ms)}`;
+        } catch (error) {
+          status.textContent = `Failed: ${error.message}`;
+        } finally {
+          window.clearInterval(timer);
+          button.disabled = false;
+          button.textContent = 'Analyze message';
+        }
+      };
+
+      const loadWorkflow = async () => {
+        const status = byID('workflowStatus');
+        status.textContent = 'Loading rules...';
+        try {
+          const data = await requestJSON('/api/workflows');
+          byID('workflowYamlEditor').value = data.raw || '';
+          status.textContent = '';
+          app.workflowLoaded = true;
+        } catch (error) {
+          status.textContent = `Load failed: ${error.message}`;
+        }
+      };
+
+      const saveWorkflow = async () => {
+        const button = byID('saveWorkflow');
+        const status = byID('workflowStatus');
+        button.disabled = true;
+        status.textContent = 'Validating and saving...';
+        try {
+          const data = await requestJSON('/api/workflows', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ raw: byID('workflowYamlEditor').value }),
+          });
+          status.textContent = `Saved${data.updated_at ? ` | ${formatDate(data.updated_at)}` : ''}`;
+        } catch (error) {
+          status.textContent = `Save failed: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+      document.querySelectorAll('.nav-tab').forEach((button) => {
+        button.addEventListener('click', () => {
+          const hash = ({ inboxView: 'inbox', questionsView: 'questions', rulesView: 'rules' })[button.dataset.view] || 'inbox';
+          window.location.hash = hash;
+          showView(button.dataset.view);
+        });
+      });
+      document.querySelectorAll('.filter-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          app.filter = button.dataset.filter;
+          document.querySelectorAll('.filter-button').forEach((item) => item.classList.toggle('active', item === button));
+          renderQueue();
+        });
+      });
+      byID('runAnalysis').addEventListener('click', runAnalysis);
+      byID('refreshHistory').addEventListener('click', () => loadHistory(false));
+      byID('questionSearch').addEventListener('input', renderQuestions);
+      byID('runSample').addEventListener('click', runSample);
+      byID('calculateCost').addEventListener('click', calculateCost);
+      byID('costUseObserved').addEventListener('change', calculateCost);
+      byID('reloadWorkflow').addEventListener('click', loadWorkflow);
+      byID('saveWorkflow').addEventListener('click', saveWorkflow);
+
+      const viewFromHash = () => ({ '#questions': 'questionsView', '#rules': 'rulesView' })[window.location.hash] || 'inboxView';
+      window.addEventListener('hashchange', () => showView(viewFromHash()));
+      const initialView = viewFromHash();
+      showView(initialView);
+      if (initialView !== 'inboxView') refreshHealth();
+      window.setInterval(refreshHealth, 30000);
+    </script>
+  </body>
+</html>

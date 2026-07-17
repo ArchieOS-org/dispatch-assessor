@@ -1,0 +1,282 @@
+{
+  "source_path": "/Users/aedev/dev/noah-replanning/services/timeline/evals/question_sets/phase-drift-v1.portable.yaml",
+  "question_set": "phase-drift-v1",
+  "prompt_version": "communication-feature-phase-drift-v1-enum",
+  "total_yaml_entries": 90,
+  "prompt_question_count": 81,
+  "derived_entry_count": 9,
+  "allowed_answers": ["no", "yes", "unclear"],
+  "audit_standard": "strict_closed_enum_one_narrow_assessment",
+  "redundant_or_conflated_count": 35,
+  "audit_pass_counts": {
+    "semantic_duplicate_or_umbrella_overlap": 12,
+    "bert_ner_separability": 22,
+    "workflow_milestone_overlap": 34,
+    "strict_closed_enum_one_assessment": 35
+  },
+  "flagged_questions": [
+    "valuation_visit",
+    "price_agreed",
+    "financing_qualification",
+    "leasing_out_side",
+    "leasing_in_side",
+    "listing_prep_stage",
+    "conditions_stage",
+    "representation_paperwork",
+    "transaction_paperwork",
+    "lawyer_stage",
+    "possession_handover",
+    "admin_email",
+    "client_timeline",
+    "budget_or_price_range",
+    "waiting_on_third_party",
+    "appointment_scheduling",
+    "document_completed",
+    "condition_risk",
+    "financing_risk",
+    "negotiation_signal",
+    "relationship_temperature",
+    "referral_or_repeat_business",
+    "mortgage_preapproval_signal",
+    "status_certificate",
+    "title_document",
+    "photography_or_staging",
+    "signage_or_lockbox",
+    "home_inspection_event",
+    "appraisal_event",
+    "cleaning_or_moving",
+    "utilities_or_address_change",
+    "deadline_or_irrevocable",
+    "mls_status_change",
+    "lease_renewal_or_termination",
+    "key_or_access_arrangement"
+  ],
+  "replacement_questions": [
+    {
+      "existing_name": "valuation_visit",
+      "replacement_name": "seller_valuation_visit_occurred",
+      "replacement_text": "Does this communication explicitly state that a seller or listing valuation visit occurred?"
+    },
+    {
+      "existing_name": "price_agreed",
+      "replacement_name": "listing_price_agreed_explicit",
+      "replacement_text": "Does this communication explicitly state that a listing price has been agreed?"
+    },
+    {
+      "existing_name": "financing_qualification",
+      "replacement_name": "funds_verification_discussed",
+      "replacement_text": "Does this communication mention proof of funds, source of down payment, gift letter, bank statement evidence, or cash-to-close verification?"
+    },
+    {
+      "existing_name": "leasing_out_side",
+      "replacement_name": "landlord_lease_out_role_explicit",
+      "replacement_text": "Does this communication explicitly identify the client as the landlord or owner leasing a property out?"
+    },
+    {
+      "existing_name": "leasing_in_side",
+      "replacement_name": "tenant_lease_in_role_explicit",
+      "replacement_text": "Does this communication explicitly identify the client as the tenant or lessee seeking to lease a property?"
+    },
+    {
+      "existing_name": "listing_prep_stage",
+      "replacement_name": "listing_copy_or_measurements_review",
+      "replacement_text": "Does this communication mention approving, editing, or correcting MLS remarks, listing description, feature-sheet copy, floor plan, or room measurements before publication?"
+    },
+    {
+      "existing_name": "conditions_stage",
+      "replacement_name": "condition_clause_discussed",
+      "replacement_text": "Does this communication explicitly mention a deal condition or contingency clause?"
+    },
+    {
+      "existing_name": "representation_paperwork",
+      "replacement_name": "representation_agreement_signed",
+      "replacement_text": "Does this communication explicitly state that a listing agreement, buyer representation agreement, or lease-listing representation agreement was signed?"
+    },
+    {
+      "existing_name": "transaction_paperwork",
+      "replacement_name": "ancillary_transaction_document_discussed",
+      "replacement_text": "Does this communication mention an amendment, addendum, schedule, notice, waiver form, or ancillary transaction document separate from the main agreement?"
+    },
+    {
+      "existing_name": "lawyer_stage",
+      "replacement_name": "lawyer_contact_info_exchanged",
+      "replacement_text": "Does this communication provide, request, or confirm lawyer, solicitor, paralegal, law clerk, or legal representative contact information for the transaction?"
+    },
+    {
+      "existing_name": "possession_handover",
+      "replacement_name": "final_walkthrough_before_possession",
+      "replacement_text": "Does this communication mention a final buyer or tenant walkthrough shortly before possession, occupancy, or move-in?"
+    },
+    {
+      "existing_name": "admin_email",
+      "replacement_name": "system_account_message",
+      "replacement_text": "Does this communication appear to be an account, system-generated, billing, or automated operational message rather than a human deal communication?"
+    },
+    {
+      "existing_name": "client_timeline",
+      "replacement_name": "client_timing_flexibility_explicit",
+      "replacement_text": "Does this communication explicitly state that a client is flexible or inflexible about timing without naming a specific date, deadline, or milestone?"
+    },
+    {
+      "existing_name": "budget_or_price_range",
+      "replacement_name": "affordability_limit_discussed",
+      "replacement_text": "Does this communication explicitly mention an affordability limit, payment limit, or maximum carrying cost?"
+    },
+    {
+      "existing_name": "waiting_on_third_party",
+      "replacement_name": "waiting_on_non_client_third_party",
+      "replacement_text": "Does this communication explicitly say progress is waiting on a non-client third party?"
+    },
+    {
+      "existing_name": "appointment_scheduling",
+      "replacement_name": "appointment_service_issue",
+      "replacement_text": "Does this communication mention a missed, late, no-show, cancelled, or access-failed appointment that created a service issue?"
+    },
+    {
+      "existing_name": "document_completed",
+      "replacement_name": "document_problem_or_correction_needed",
+      "replacement_text": "Does this communication say a document was rejected, incomplete, incorrect, expired, missing information, or needs correction?"
+    },
+    {
+      "existing_name": "condition_risk",
+      "replacement_name": "due_diligence_concession_discussed",
+      "replacement_text": "Does this communication mention a requested repair, credit, holdback, price adjustment, or seller concession arising from a due-diligence issue?"
+    },
+    {
+      "existing_name": "financing_risk",
+      "replacement_name": "cash_to_close_or_funds_problem",
+      "replacement_text": "Does this communication explicitly mention a down payment, funds, wire, deposit, cash-to-close, or affordability problem that could affect financing or closing?"
+    },
+    {
+      "existing_name": "negotiation_signal",
+      "replacement_name": "competitive_offer_strategy_signal",
+      "replacement_text": "Does this communication explicitly mention an escalation clause, bully offer, preemptive offer, best-and-final process, registered-offer count, or offer-presentation competition?"
+    },
+    {
+      "existing_name": "relationship_temperature",
+      "replacement_name": "negative_relationship_sentiment_explicit",
+      "replacement_text": "Does this communication explicitly show frustration, distrust, confusion, anxiety, dissatisfaction, or emotional escalation from a client or counterparty?"
+    },
+    {
+      "existing_name": "referral_or_repeat_business",
+      "replacement_name": "referral_or_introduction_explicit",
+      "replacement_text": "Does this communication explicitly mention a referral, introduction, recommendation, or another potential lead?"
+    },
+    {
+      "existing_name": "mortgage_preapproval_signal",
+      "replacement_name": "mortgage_preapproval_received",
+      "replacement_text": "Does this communication explicitly state that a mortgage pre-approval was issued or received?"
+    },
+    {
+      "existing_name": "status_certificate",
+      "replacement_name": "status_certificate_reviewed",
+      "replacement_text": "Does this communication explicitly state that a status certificate or condo document package was reviewed?"
+    },
+    {
+      "existing_name": "title_document",
+      "replacement_name": "title_search_discussed",
+      "replacement_text": "Does this communication explicitly reference a title search?"
+    },
+    {
+      "existing_name": "photography_or_staging",
+      "replacement_name": "listing_media_discussed",
+      "replacement_text": "Does this communication explicitly discuss listing photography, videography, virtual tour media, floor-plan media, or listing media delivery?"
+    },
+    {
+      "existing_name": "signage_or_lockbox",
+      "replacement_name": "lockbox_install_or_removal",
+      "replacement_text": "Does this communication explicitly discuss a lockbox install, lockbox removal, lockbox code, or lockbox access issue?"
+    },
+    {
+      "existing_name": "home_inspection_event",
+      "replacement_name": "home_inspection_scheduled",
+      "replacement_text": "Does this communication explicitly state that a home inspection appointment was booked or scheduled?"
+    },
+    {
+      "existing_name": "appraisal_event",
+      "replacement_name": "appraisal_ordered",
+      "replacement_text": "Does this communication explicitly state that a property appraisal was ordered?"
+    },
+    {
+      "existing_name": "cleaning_or_moving",
+      "replacement_name": "cleaning_or_junk_removal_discussed",
+      "replacement_text": "Does this communication explicitly discuss cleaning, junk removal, garbage removal, or disposal work tied to a property possession, move-in, or move-out?"
+    },
+    {
+      "existing_name": "utilities_or_address_change",
+      "replacement_name": "utility_transfer_discussed",
+      "replacement_text": "Does this communication explicitly discuss utility transfer, utility setup, utility cancellation, or utility account changes tied to the transaction or move-in?"
+    },
+    {
+      "existing_name": "deadline_or_irrevocable",
+      "replacement_name": "offer_irrevocable_deadline",
+      "replacement_text": "Does this communication explicitly state an irrevocable offer deadline or offer expiry time?"
+    },
+    {
+      "existing_name": "mls_status_change",
+      "replacement_name": "listing_status_change_reported",
+      "replacement_text": "Does this communication report a listing status change such as a price change, suspended, expired, back on market, or sold-conditional?"
+    },
+    {
+      "existing_name": "lease_renewal_or_termination",
+      "replacement_name": "lease_termination_notice_discussed",
+      "replacement_text": "Does this communication explicitly discuss a lease termination, N-form notice, notice to vacate, or end-of-term for an existing tenancy?"
+    },
+    {
+      "existing_name": "key_or_access_arrangement",
+      "replacement_name": "pre_occupancy_access_arranged",
+      "replacement_text": "Does this communication arrange pre-occupancy access before closing, possession, or lease start?"
+    }
+  ],
+  "optional_expansion_candidates": {
+    "valuation_visit": ["seller/listing valuation occurred", "lease-out walkthrough occurred"],
+    "price_agreed": ["listing price agreed", "purchase price agreed", "rent/lease price agreed"],
+    "financing_qualification": ["buyer financing qualification", "mortgage pre-approval", "tenant screening/qualification"],
+    "listing_prep_stage": ["listing paperwork prep", "listing media prep", "staging prep", "MLS launch prep"],
+    "conditions_stage": ["condition mentioned", "condition waived/satisfied", "condition still outstanding"],
+    "representation_paperwork": ["seller listing agreement", "buyer representation agreement", "lease-listing agreement"],
+    "transaction_paperwork": ["purchase agreement paperwork", "lease agreement paperwork", "closing paperwork", "signature/DocuSign evidence"],
+    "lawyer_stage": ["lawyer contact identified", "legal handoff/review requested"],
+    "possession_handover": ["key handoff", "possession date", "move-in/occupancy", "lease handover"],
+    "client_timeline": ["target date", "deadline", "urgency", "move date", "listing date", "offer date", "closing date", "lease start date"],
+    "budget_or_price_range": ["budget/range", "list price target", "rent target", "affordability/payment limit", "deposit amount", "offer price"],
+    "appointment_scheduling": ["appointment requested", "appointment scheduled", "rescheduled", "confirmed", "cancelled", "availability requested"],
+    "document_completed": ["document signed", "submitted/uploaded", "sent", "received", "reviewed"],
+    "condition_risk": ["unresolved condition", "condition extension", "fulfillment issue", "firm/close risk"],
+    "financing_risk": ["mortgage approval risk", "appraisal risk", "lender delay", "down payment/funds issue", "affordability concern"],
+    "negotiation_signal": ["counteroffer", "concession", "negotiation ask", "leverage/threat", "price change", "negotiation deadline", "negotiation recommendation"],
+    "relationship_temperature": ["positive sentiment", "negative sentiment", "confusion", "anxiety", "urgency", "dissatisfaction"],
+    "referral_or_repeat_business": ["referral", "repeat client", "future business", "testimonial", "introduction", "new lead"],
+    "mortgage_preapproval_signal": ["pre-approval requested", "pre-approval issued/received"],
+    "status_certificate": ["status certificate requested", "status certificate reviewed"],
+    "title_document": ["title search", "title insurance", "transfer/deed"],
+    "photography_or_staging": ["photography/videography", "staging"],
+    "signage_or_lockbox": ["signage", "lockbox install/removal"],
+    "home_inspection_event": ["inspection scheduled", "inspection completed"],
+    "appraisal_event": ["appraisal ordered", "appraisal completed"],
+    "cleaning_or_moving": ["cleaning", "junk removal", "movers"],
+    "utilities_or_address_change": ["utility transfer", "address change"],
+    "deadline_or_irrevocable": ["irrevocable offer deadline", "condition deadline", "firm date/time"],
+    "mls_status_change": ["price change", "suspended/expired", "back on market", "sold-conditional"],
+    "lease_renewal_or_termination": ["lease renewal", "N-form notice", "lease termination", "end-of-term"],
+    "key_or_access_arrangement": ["pre-occupancy access", "lease key handoff"]
+  },
+  "top_overlap_pairs_for_human_review": [
+    {"pair": ["conditions_stage", "deal_now_firm"], "reason": "Both can fire on condition waiver or firm-status language."},
+    {"pair": ["condition_risk", "financing_risk"], "reason": "Financing condition problems are a subset of condition risk."},
+    {"pair": ["transaction_paperwork", "document_completed"], "reason": "Both can fire on signed, sent, attached, or completed documents."},
+    {"pair": ["representation_paperwork", "listing_prep_stage"], "reason": "Listing paperwork can be both representation paperwork and listing prep."},
+    {"pair": ["offer_stage", "lease_agreement_form"], "reason": "Lease offer documents can look like offer-stage evidence."},
+    {"pair": ["appointment_scheduling", "home_inspection_event"], "reason": "Home inspection booking is both an appointment and inspection event."},
+    {"pair": ["appointment_scheduling", "appraisal_event"], "reason": "Appraisal booking is both an appointment and appraisal event."},
+    {"pair": ["possession_handover", "key_or_access_arrangement"], "reason": "Key/access handoff is a narrower form of possession or occupancy handover."},
+    {"pair": ["lease_renewal_or_termination", "lost_stage"], "reason": "Lease termination can look like a lost or ended lease workflow."},
+    {"pair": ["relationship_temperature", "client_objection"], "reason": "Negative sentiment and explicit objection often co-occur but are not the same label."}
+  ],
+  "acceptance_criteria": [
+    "Each primary replacement is a single literal evidence check.",
+    "Each primary replacement can be answered with only no, yes, or unclear.",
+    "No primary replacement asks the model to choose from a taxonomy.",
+    "The live question loader is unchanged by this audit."
+  ]
+}

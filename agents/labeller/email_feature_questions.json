@@ -1,0 +1,52 @@
+[
+  {
+    "id": "relationship_role",
+    "feature": "sender_relationship_role",
+    "question": "What is the likely relationship role of the sender in a mortgage or closing workflow?"
+  },
+  {
+    "id": "explicit_action",
+    "feature": "action_requested",
+    "question": "Is there an explicit action request in this message?"
+  },
+  {
+    "id": "transaction_priority",
+    "feature": "transaction_timing_priority",
+    "question": "Is this a priority message for transaction timing?"
+  },
+  {
+    "id": "deadline",
+    "feature": "deadline_or_due_date",
+    "question": "Does this message mention a deadline, appointment, closing date, or due date?"
+  },
+  {
+    "id": "document_request",
+    "feature": "document_or_signature_needed",
+    "question": "Does this message request, provide, or reference documents, signatures, forms, or attachments?"
+  },
+  {
+    "id": "money",
+    "feature": "payment_or_funds_reference",
+    "question": "Does this message mention payment, funds, wire instructions, mortgage amount, invoice, adjustment, deposit, or other money movement?"
+  },
+  {
+    "id": "property_reference",
+    "feature": "property_or_address_reference",
+    "question": "Does this message identify a property, address, unit, listing, or transaction file?"
+  },
+  {
+    "id": "sentiment_risk",
+    "feature": "risk_or_negative_sentiment",
+    "question": "Does this message indicate risk, delay, confusion, frustration, urgency, or a possible transaction problem?"
+  },
+  {
+    "id": "followup_owner",
+    "feature": "followup_owner",
+    "question": "Who appears responsible for the next follow-up: us, the sender, another party, or nobody?"
+  },
+  {
+    "id": "communication_stage",
+    "feature": "transaction_stage",
+    "question": "What transaction stage does this message appear to belong to: lead, financing, offer, conditions, closing, post-closing, or general relationship?"
+  }
+]

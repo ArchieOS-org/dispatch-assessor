@@ -1,0 +1,2216 @@
+spec_version: 1
+prompt_version: communication-feature-phase-drift-v2-enum
+question_set: phase-drift-v2
+contract:
+  allowed_answers:
+  - 'no'
+  - 'yes'
+  - unclear
+  context_radius: 10
+  rule: Answer about THIS message plus its context window only. 'no' = no evidence in the window, not
+    proof it never happened.
+flows:
+  sell:
+  - listing_inquiry
+  - walkthrough_completed
+  - pricing_agreed
+  - paperwork_signed
+  - listing_prep
+  - mls_live
+  - showing_activity
+  - offer_received
+  - offer_accepted
+  - conditions_waived
+  - seller_deposit_received
+  - closing_preparation
+  - closing_complete
+  buy:
+  - search_started
+  - buyer_property_inquiry
+  - buyer_qualification
+  - pre_approval
+  - showing_requested
+  - showing_attended
+  - offer_submitted
+  - purchase_paperwork_signed
+  - counteroffer_received_buy
+  - offer_accepted_buy
+  - offer_lost
+  - conditions_waived_buy
+  - buyer_deposit_delivered
+  - lawyer_info_exchanged_buy
+  - closing_preparation_buy
+  - closing_complete_buy
+  lease_out:
+  - rental_inquiry
+  - walkthrough_lease
+  - rent_agreed
+  - lease_paperwork_signed
+  - mls_live_lease
+  - application_received
+  - lease_offer_received
+  - application_approved
+  - lease_offer_accepted
+  - application_rejected
+  - lease_signed_lessor
+  - lease_deposit_received
+  - lease_closed_lessor
+  - keys_delivered
+  lease_in:
+  - rental_search_started
+  - tenant_qualification
+  - viewing_attended
+  - rental_offer_submitted
+  - application_submitted
+  - application_accepted
+  - rental_offer_accepted
+  - application_declined
+  - lease_signed_lessee
+  - lease_deposit_delivered
+  - lease_closed_lessee
+  - keys_received
+  - moved_in
+counts:
+  llm: 226
+  derived: 9
+  total: 235
+questions:
+- name: deal_relevance
+  group: llm
+  text: Does this communication directly discuss a real estate deal or transaction?
+  answers:
+    'no': not deal
+    'yes': deal
+    unclear: unclear
+  maps_to: {}
+- name: property_specific
+  group: llm
+  text: Does this communication directly mention a specific property, address, unit, or listing?
+  answers:
+    'no': not property
+    'yes': property
+    unclear: unclear
+  maps_to:
+    buy:
+    - buyer_property_inquiry
+- name: client_search
+  group: llm
+  text: Does this communication directly discuss a client search for property?
+  answers:
+    'no': not search
+    'yes': search
+    unclear: unclear
+  maps_to:
+    buy:
+    - search_started
+    lease_in:
+    - rental_search_started
+- name: valuation_visit
+  group: llm
+  text: Does this communication directly discuss a walkthrough, valuation visit, property visit, or listing
+    consult?
+  answers:
+    'no': not walkthrough
+    'yes': walkthrough
+    unclear: unclear
+  maps_to:
+    sell:
+    - walkthrough_completed
+    lease_out:
+    - walkthrough_lease
+- name: price_agreed
+  group: llm
+  text: Does this communication directly state that a listing price, purchase price, rent, or lease price
+    has been agreed?
+  answers:
+    'no': not price agreed
+    'yes': price agreed
+    unclear: unclear
+  maps_to:
+    sell:
+    - pricing_agreed
+    lease_out:
+    - rent_agreed
+- name: financing_qualification
+  group: llm
+  text: Does this communication directly discuss financing, mortgage pre-approval, buyer qualification,
+    tenant credit, references, or tenant qualification?
+  answers:
+    'no': not financing
+    'yes': financing
+    unclear: unclear
+  maps_to:
+    buy:
+    - buyer_qualification
+    - pre_approval
+    lease_in:
+    - tenant_qualification
+- name: selling_side
+  group: llm
+  text: Does this communication directly discuss selling or listing a property for the seller side?
+  answers:
+    'no': not selling
+    'yes': selling
+    unclear: unclear
+  maps_to:
+    sell:
+    - listing_inquiry
+- name: buying_side
+  group: llm
+  text: Does this communication directly discuss buying, purchasing, buyer-side work, or a purchaser?
+  answers:
+    'no': not buying
+    'yes': buying
+    unclear: unclear
+  maps_to:
+    buy:
+    - search_started
+    - buyer_property_inquiry
+- name: leasing_out_side
+  group: llm
+  text: Does this communication directly mention a lease, rent, tenant, landlord, lessor, rental application,
+    or leasing out for an owner or landlord? Do not count listing or selling language.
+  answers:
+    'no': not leasing out
+    'yes': leasing out
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - rental_inquiry
+- name: leasing_in_side
+  group: llm
+  text: Does this communication directly mention a lease, rent, tenant, lessee, tenant-side leasing, tenant
+    search, rental application, or renting in? Do not count listing or selling language.
+  answers:
+    'no': not leasing in
+    'yes': leasing in
+    unclear: unclear
+  maps_to:
+    lease_in:
+    - rental_search_started
+- name: lead_stage
+  group: llm
+  text: Does this communication directly discuss a new lead, new prospect, or first inquiry?
+  answers:
+    'no': not lead
+    'yes': lead
+    unclear: unclear
+  maps_to:
+    sell:
+    - listing_inquiry
+    lease_out:
+    - rental_inquiry
+- name: listing_prep_stage
+  group: llm
+  text: Does this communication directly discuss preparing a listing, including listing paperwork, staging,
+    photos, scans, or MLS launch prep?
+  answers:
+    'no': not listing prep
+    'yes': listing prep
+    unclear: unclear
+  maps_to:
+    sell:
+    - listing_prep
+- name: listed_stage
+  group: llm
+  text: Does this communication say the property is currently already on the market? Answer yes only for
+    already listed, currently listed, active now, live now on MLS, or on market now. The phrase ready
+    to list means no.
+  answers:
+    'no': not listed
+    'yes': listed
+    unclear: unclear
+  maps_to:
+    sell:
+    - mls_live
+    lease_out:
+    - mls_live_lease
+- name: feedback_stage
+  group: llm
+  text: Does this communication directly discuss feedback or comments from a showing, open house, or tour?
+  answers:
+    'no': not feedback
+    'yes': feedback
+    unclear: unclear
+  maps_to:
+    sell:
+    - showing_activity
+- name: offer_stage
+  group: llm
+  text: Does this communication directly discuss an offer, offer document, or offer submission?
+  answers:
+    'no': not offer
+    'yes': offer
+    unclear: unclear
+  maps_to:
+    sell:
+    - offer_received
+    buy:
+    - offer_submitted
+    lease_out:
+    - lease_offer_received
+    lease_in:
+    - rental_offer_submitted
+- name: counteroffer
+  group: llm
+  text: Does this communication directly discuss a counteroffer, sign-back, countering, or offer negotiation
+    back-and-forth?
+  answers:
+    'no': not counteroffer
+    'yes': counteroffer
+    unclear: unclear
+  maps_to:
+    buy:
+    - counteroffer_received_buy
+- name: accepted_stage
+  group: llm
+  text: Does this communication directly state that an offer has been accepted?
+  answers:
+    'no': not accepted
+    'yes': accepted
+    unclear: unclear
+  maps_to:
+    sell:
+    - offer_accepted
+    buy:
+    - offer_accepted_buy
+    lease_out:
+    - lease_offer_accepted
+    lease_in:
+    - rental_offer_accepted
+- name: conditions_stage
+  group: llm
+  text: Does this communication directly discuss deal conditions, conditional status, waivers, or fulfillment
+    of conditions?
+  answers:
+    'no': not conditions
+    'yes': conditions
+    unclear: unclear
+  maps_to:
+    sell:
+    - conditions_waived
+    buy:
+    - conditions_waived_buy
+- name: representation_paperwork
+  group: llm
+  text: Does this communication directly discuss listing paperwork, representation paperwork, onboarding
+    forms, listing agreements, buyer representation, or lease-listing paperwork?
+  answers:
+    'no': not representation paperwork
+    'yes': representation paperwork
+    unclear: unclear
+  maps_to:
+    sell:
+    - paperwork_signed
+    lease_out:
+    - lease_paperwork_signed
+- name: transaction_paperwork
+  group: llm
+  text: Does this communication directly discuss transaction paperwork such as an agreement of purchase
+    and sale, offer to lease, accepted offer documents, closing documents, signatures, or DocuSign?
+  answers:
+    'no': not transaction paperwork
+    'yes': transaction paperwork
+    unclear: unclear
+  maps_to:
+    buy:
+    - purchase_paperwork_signed
+    - closing_preparation_buy
+    lease_out:
+    - lease_signed_lessor
+    lease_in:
+    - lease_signed_lessee
+    sell:
+    - closing_preparation
+- name: lawyer_stage
+  group: llm
+  text: Does this communication directly mention a lawyer, solicitor, legal review, or legal handoff?
+  answers:
+    'no': not lawyer
+    'yes': lawyer
+    unclear: unclear
+  maps_to:
+    buy:
+    - lawyer_info_exchanged_buy
+- name: deposit_stage
+  group: llm
+  text: Does this communication directly mention a deposit?
+  answers:
+    'no': not deposit
+    'yes': deposit
+    unclear: unclear
+  maps_to:
+    sell:
+    - seller_deposit_received
+    buy:
+    - buyer_deposit_delivered
+    lease_out:
+    - lease_deposit_received
+    lease_in:
+    - lease_deposit_delivered
+- name: closing_stage
+  group: llm
+  text: Does this communication directly discuss an upcoming closing date, title transfer, or completion
+    date?
+  answers:
+    'no': not closing
+    'yes': closing
+    unclear: unclear
+  maps_to:
+    sell:
+    - closing_preparation
+    buy:
+    - closing_preparation_buy
+- name: closed_stage
+  group: llm
+  text: Does this communication directly state that the deal has already closed or completed?
+  answers:
+    'no': not closed
+    'yes': closed
+    unclear: unclear
+  maps_to:
+    sell:
+    - closing_complete
+    buy:
+    - closing_complete_buy
+    lease_out:
+    - lease_closed_lessor
+    lease_in:
+    - lease_closed_lessee
+- name: possession_handover
+  group: llm
+  text: Does this communication directly discuss keys, key handoff, possession, move-in, occupancy, or
+    lease handover?
+  answers:
+    'no': not handover
+    'yes': handover
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - keys_delivered
+    - lease_closed_lessor
+    lease_in:
+    - keys_received
+    - moved_in
+    - lease_closed_lessee
+- name: lost_stage
+  group: llm
+  text: Does this communication directly state that a deal was lost, cancelled, terminated, or fell through?
+  answers:
+    'no': not lost
+    'yes': lost
+    unclear: unclear
+  maps_to:
+    buy:
+    - offer_lost
+    lease_out:
+    - application_rejected
+    lease_in:
+    - application_declined
+- name: marketing_email
+  group: llm
+  text: Does this communication directly appear to be a promotional, newsletter, advertising, or sales-marketing
+    communication?
+  answers:
+    'no': not marketing
+    'yes': marketing
+    unclear: unclear
+  maps_to: {}
+- name: admin_email
+  group: llm
+  text: Does this communication directly appear to be an internal admin, account, billing, system, or
+    non-deal operations communication?
+  answers:
+    'no': not admin
+    'yes': admin
+    unclear: unclear
+  maps_to: {}
+- name: client_motivation
+  group: llm
+  text: Does this communication explicitly state the client's reason for wanting to buy, sell, lease,
+    move, or change property? Answer no for generic interest without a stated reason.
+  answers:
+    'no': not motivation
+    'yes': motivation
+    unclear: unclear
+  maps_to: {}
+- name: client_timeline
+  group: llm
+  text: Does this communication explicitly mention a target date, deadline, urgency, move date, listing
+    date, offer date, closing date, lease start date, or timing constraint?
+  answers:
+    'no': not timeline
+    'yes': timeline
+    unclear: unclear
+  maps_to: {}
+- name: budget_or_price_range
+  group: llm
+  text: Does this communication explicitly mention a budget, price range, list price target, purchase
+    price target, rent target, affordability limit, payment limit, deposit amount, or offer price?
+  answers:
+    'no': not budget
+    'yes': budget
+    unclear: unclear
+  maps_to: {}
+- name: must_have_criteria
+  group: llm
+  text: Does this communication state concrete property requirements such as bedrooms, bathrooms, location,
+    parking, school district, layout, size, condition, amenities, or accessibility needs?
+  answers:
+    'no': not criteria
+    'yes': criteria
+    unclear: unclear
+  maps_to: {}
+- name: deal_blocker
+  group: llm
+  text: Does this communication explicitly identify something that could stop, cancel, materially delay,
+    or seriously threaten the deal or client workflow?
+  answers:
+    'no': not blocker
+    'yes': blocker
+    unclear: unclear
+  maps_to: {}
+- name: client_objection
+  group: llm
+  text: Does a client explicitly push back, hesitate, express concern, reject a recommendation, decline
+    an option, or resist a proposed next step?
+  answers:
+    'no': not objection
+    'yes': objection
+    unclear: unclear
+  maps_to: {}
+- name: decision_maker_identified
+  group: llm
+  text: Does this communication explicitly identify who must approve, decide, sign off, be consulted,
+    or give permission before the deal can move forward?
+  answers:
+    'no': not decision maker
+    'yes': decision maker
+    unclear: unclear
+  maps_to: {}
+- name: relationship_buyer_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is acting as a buyer or purchaser in a real estate transaction?
+  answers:
+    'no': not buyer relationship
+    'yes': buyer relationship
+    unclear: unclear
+  maps_to: {}
+- name: relationship_seller_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is acting as a seller, owner selling, or listing client in a real estate transaction?
+  answers:
+    'no': not seller relationship
+    'yes': seller relationship
+    unclear: unclear
+  maps_to: {}
+- name: relationship_lessor_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is acting as a landlord, owner, or lessor leasing a property out?
+  answers:
+    'no': not lessor relationship
+    'yes': lessor relationship
+    unclear: unclear
+  maps_to: {}
+- name: relationship_tenant_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is acting as a tenant, renter, lessee, or applicant trying to lease a property?
+  answers:
+    'no': not tenant relationship
+    'yes': tenant relationship
+    unclear: unclear
+  maps_to: {}
+- name: relationship_lawyer_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is a lawyer, solicitor, paralegal, law clerk, or legal representative for the transaction?
+  answers:
+    'no': not lawyer relationship
+    'yes': lawyer relationship
+    unclear: unclear
+  maps_to: {}
+- name: relationship_lender_revealed
+  group: llm
+  text: Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty
+    is a lender, mortgage broker, bank contact, financing contact, or mortgage representative for the
+    transaction?
+  answers:
+    'no': not lender relationship
+    'yes': lender relationship
+    unclear: unclear
+  maps_to: {}
+- name: next_step_committed
+  group: llm
+  text: Does a party explicitly commit to doing a concrete future action such as calling, meeting, sending,
+    signing, reviewing, paying, confirming, scheduling, or following up? Answer no for requests without
+    a commitment.
+  answers:
+    'no': not next step committed
+    'yes': next step committed
+    unclear: unclear
+  maps_to: {}
+- name: follow_up_needed
+  group: llm
+  text: Does this communication explicitly ask or require the agent or team to take a concrete next action
+    after this message, such as reply, send, schedule, confirm, review, update, chase, decide, or answer?
+    Answer no for informational updates that require no action.
+  answers:
+    'no': not follow up
+    'yes': follow up
+    unclear: unclear
+  maps_to: {}
+- name: waiting_on_client
+  group: llm
+  text: Does this communication explicitly say or clearly show progress is waiting on a client to provide
+    information, availability, documents, signatures, approval, funds, payment, or a decision?
+  answers:
+    'no': not waiting on client
+    'yes': waiting on client
+    unclear: unclear
+  maps_to: {}
+- name: waiting_on_third_party
+  group: llm
+  text: Does this communication explicitly say or clearly show progress is waiting on a lender, lawyer,
+    co-op agent, landlord, tenant, inspector, appraiser, condo board, brokerage, municipality, or other
+    non-client third party?
+  answers:
+    'no': not waiting on third party
+    'yes': waiting on third party
+    unclear: unclear
+  maps_to: {}
+- name: appointment_scheduling
+  group: llm
+  text: Does this communication propose, schedule, reschedule, confirm, cancel, or ask availability for
+    a meeting, call, showing, inspection, appraisal, walkthrough, signing, key handoff, or other appointment?
+  answers:
+    'no': not scheduling
+    'yes': scheduling
+    unclear: unclear
+  maps_to: {}
+- name: document_request
+  group: llm
+  text: Does someone explicitly request a document, signature, form, disclosure, agreement, ID, statement,
+    receipt, certificate, supporting file, or other paperwork?
+  answers:
+    'no': not document request
+    'yes': document request
+    unclear: unclear
+  maps_to: {}
+- name: document_completed
+  group: llm
+  text: Does this communication explicitly say a document, signature, form, disclosure, agreement, receipt,
+    certificate, or supporting file was signed, submitted, completed, uploaded, received, reviewed, sent,
+    or attached as complete?
+  answers:
+    'no': not document completed
+    'yes': document completed
+    unclear: unclear
+  maps_to: {}
+- name: condition_risk
+  group: llm
+  text: Does this communication explicitly mention a condition, contingency, waiver, extension, fulfillment
+    issue, or unresolved conditional requirement that could affect whether the deal becomes firm or closes?
+  answers:
+    'no': not condition risk
+    'yes': condition risk
+    unclear: unclear
+  maps_to: {}
+- name: inspection_issue
+  group: llm
+  text: Does this communication explicitly mention inspection findings, repairs, deficiencies, damage,
+    walkthrough issues, property condition concerns, or something found during inspection?
+  answers:
+    'no': not inspection issue
+    'yes': inspection issue
+    unclear: unclear
+  maps_to: {}
+- name: financing_risk
+  group: llm
+  text: Does this communication explicitly mention mortgage approval risk, appraisal risk, lender delay,
+    interest rate concern, down payment issue, financing condition trouble, funds problem, or affordability
+    concern?
+  answers:
+    'no': not financing risk
+    'yes': financing risk
+    unclear: unclear
+  maps_to: {}
+- name: negotiation_signal
+  group: llm
+  text: Does this communication include an explicit negotiation move, concession, counter, ask, leverage
+    point, deadline, threat, price change, offer strategy, or recommendation about how to negotiate?
+  answers:
+    'no': not negotiation signal
+    'yes': negotiation signal
+    unclear: unclear
+  maps_to: {}
+- name: relationship_temperature
+  group: llm
+  text: Does this communication explicitly show positive momentum, frustration, distrust, confusion, anxiety,
+    urgency, dissatisfaction, gratitude, relief, or emotional escalation from a client or counterparty?
+  answers:
+    'no': not relationship temperature
+    'yes': relationship temperature
+    unclear: unclear
+  maps_to: {}
+- name: referral_or_repeat_business
+  group: llm
+  text: Does this communication explicitly mention a referral, past client, repeat business, future business,
+    testimonial, introduction, recommendation, or another potential lead?
+  answers:
+    'no': not referral
+    'yes': referral
+    unclear: unclear
+  maps_to: {}
+- name: application_pending
+  group: llm
+  text: Does this communication directly say a rental application was just submitted or received and is
+    still awaiting a decision? Answer no if it states the application was approved, accepted, rejected,
+    or declined.
+  answers:
+    'no': not application pending
+    'yes': application pending
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - application_received
+    lease_in:
+    - application_submitted
+- name: application_decided
+  group: llm
+  text: Does this communication directly state that a rental application was approved, accepted, rejected,
+    or declined?
+  answers:
+    'no': not application decided
+    'yes': application decided
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - application_approved
+    - application_rejected
+    lease_in:
+    - application_accepted
+    - application_declined
+- name: application_outcome
+  group: llm
+  text: If this communication states a rental application decision, was the outcome an approval or acceptance
+    (rather than a rejection or decline)? Answer no for a rejection or decline, unclear if no decision
+    is stated.
+  answers:
+    'no': application rejected
+    'yes': application approved
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - application_approved
+    - application_rejected
+    lease_in:
+    - application_accepted
+    - application_declined
+- name: showing_requested_signal
+  group: llm
+  text: Does this communication directly ask for, request, or book a showing or viewing that has not happened
+    yet? Answer no if it discusses a showing that already took place.
+  answers:
+    'no': not showing requested
+    'yes': showing requested
+    unclear: unclear
+  maps_to:
+    buy:
+    - showing_requested
+- name: showing_attended_signal
+  group: llm
+  text: Does this communication directly indicate that a showing, viewing, or tour has already taken place
+    or just finished?
+  answers:
+    'no': not showing attended
+    'yes': showing attended
+    unclear: unclear
+  maps_to:
+    buy:
+    - showing_attended
+    lease_in:
+    - viewing_attended
+- name: mortgage_preapproval_signal
+  group: llm
+  text: Does this communication directly state that a mortgage pre-approval was requested, issued, or
+    received? Answer no for general budget talk or tenant credit and reference checks.
+  answers:
+    'no': not preapproval
+    'yes': preapproval
+    unclear: unclear
+  maps_to:
+    buy:
+    - pre_approval
+- name: deal_now_firm
+  group: llm
+  text: Does this communication directly state that the deal is now firm or unconditional, or that all
+    conditions have been satisfied or waived?
+  answers:
+    'no': not firm
+    'yes': firm
+    unclear: unclear
+  maps_to:
+    sell:
+    - conditions_waived
+    buy:
+    - conditions_waived_buy
+- name: lease_agreement_form
+  group: llm
+  text: Does this communication reference an Agreement to Lease, Offer to Lease, Form 410, or Ontario
+    Standard Lease?
+  answers:
+    'no': not lease form
+    'yes': lease form
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - lease_paperwork_signed
+    - lease_signed_lessor
+    - lease_offer_received
+    - lease_offer_accepted
+    lease_in:
+    - lease_signed_lessee
+    - rental_offer_submitted
+    - rental_offer_accepted
+- name: statement_of_adjustments
+  group: llm
+  text: Does this communication reference a Statement of Adjustments or trust ledger?
+  answers:
+    'no': not soa
+    'yes': soa
+    unclear: unclear
+  maps_to:
+    sell:
+    - closing_preparation
+    - closing_complete
+    buy:
+    - closing_preparation_buy
+    - closing_complete_buy
+- name: status_certificate
+  group: llm
+  text: Does this communication reference a status certificate or condo documents being requested or reviewed?
+  answers:
+    'no': not status cert
+    'yes': status cert
+    unclear: unclear
+  maps_to:
+    sell:
+    - conditions_waived
+    buy:
+    - conditions_waived_buy
+- name: title_document
+  group: llm
+  text: Does this communication reference a title search, title insurance, transfer, or deed?
+  answers:
+    'no': not title
+    'yes': title
+    unclear: unclear
+  maps_to:
+    sell:
+    - closing_preparation
+    - closing_complete
+    buy:
+    - closing_preparation_buy
+    - closing_complete_buy
+- name: mortgage_commitment_doc
+  group: llm
+  text: Does this communication reference a lender's written mortgage commitment or final financing-approval
+    letter? Answer no for generic pre-approval chatter.
+  answers:
+    'no': not commitment
+    'yes': commitment
+    unclear: unclear
+  maps_to:
+    buy:
+    - conditions_waived_buy
+    - pre_approval
+- name: photography_or_staging
+  group: llm
+  text: Does this communication discuss listing photography, videography, or staging?
+  answers:
+    'no': not media or staging
+    'yes': media or staging
+    unclear: unclear
+  maps_to:
+    sell:
+    - listing_prep
+- name: signage_or_lockbox
+  group: llm
+  text: Does this communication discuss for-sale or for-lease signage, or a lockbox install or removal?
+  answers:
+    'no': not signage or lockbox
+    'yes': signage or lockbox
+    unclear: unclear
+  maps_to:
+    sell:
+    - listing_prep
+    - showing_activity
+- name: home_inspection_event
+  group: llm
+  text: Does this communication discuss booking, scheduling, or completing a home inspection appointment?
+    Answer no for inspection findings, repairs, or deficiencies.
+  answers:
+    'no': not inspection event
+    'yes': inspection event
+    unclear: unclear
+  maps_to:
+    sell:
+    - conditions_waived
+    buy:
+    - conditions_waived_buy
+- name: appraisal_event
+  group: llm
+  text: Does this communication discuss ordering or completing a property appraisal?
+  answers:
+    'no': not appraisal
+    'yes': appraisal
+    unclear: unclear
+  maps_to:
+    buy:
+    - conditions_waived_buy
+    - pre_approval
+- name: cleaning_or_moving
+  group: llm
+  text: Does this communication discuss cleaning, junk removal, or movers tied to a property's possession,
+    move-in, or move-out?
+  answers:
+    'no': not cleaning or moving
+    'yes': cleaning or moving
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - keys_delivered
+    lease_in:
+    - keys_received
+    - moved_in
+- name: utilities_or_address_change
+  group: llm
+  text: Does this communication discuss utility transfer, address change, or move-in logistics tied to
+    a real estate transaction?
+  answers:
+    'no': not move logistics
+    'yes': move logistics
+    unclear: unclear
+  maps_to:
+    lease_in:
+    - moved_in
+    - keys_received
+- name: references_completed_step_in_text
+  group: llm
+  text: Does this communication's wording refer back to a step already completed, such as 'since we signed',
+    'now that it's firm', or 'after closing'? Judge only from the words in this message.
+  answers:
+    'no': no prior reference
+    'yes': references prior
+    unclear: unclear
+  maps_to: {}
+- name: anticipates_future_milestone
+  group: llm
+  text: Does this communication's wording look ahead to an upcoming step not yet reached, such as 'once
+    conditions are waived' or 'before closing'? Judge only from the words in this message.
+  answers:
+    'no': no future reference
+    'yes': anticipates future
+    unclear: unclear
+  maps_to: {}
+- name: stage_regression_signal
+  group: llm
+  text: Does this communication indicate the deal moved backward without ending, such as back on market,
+    re-listing, or re-opening negotiation after an acceptance? Answer no for a deal that fully fell through
+    or was terminated.
+  answers:
+    'no': no regression
+    'yes': regression
+    unclear: unclear
+  maps_to: {}
+- name: explicit_stage_statement
+  group: llm
+  text: Does this communication explicitly name the deal's current stage, such as 'we're firm now', 'still
+    just searching', 'under contract', or 'waiting to close'?
+  answers:
+    'no': no explicit stage
+    'yes': explicit stage
+    unclear: unclear
+  maps_to: {}
+- name: deadline_or_irrevocable
+  group: llm
+  text: Does this communication state an irrevocable offer deadline, a conditional-period end date, or
+    a firm date and time tied to the deal?
+  answers:
+    'no': no deadline
+    'yes': deadline
+    unclear: unclear
+  maps_to:
+    sell:
+    - offer_received
+    - conditions_waived
+    buy:
+    - offer_submitted
+    - conditions_waived_buy
+- name: mls_status_change
+  group: llm
+  text: Does this communication report a listing status change such as a price change, suspended, expired,
+    back on market, or sold-conditional?
+  answers:
+    'no': not status change
+    'yes': status change
+    unclear: unclear
+  maps_to:
+    sell:
+    - mls_live
+    - showing_activity
+    lease_out:
+    - mls_live_lease
+- name: multiple_offers_competition
+  group: llm
+  text: Does this communication mention multiple or competing offers, a bidding war, or an offer-presentation
+    deadline for several buyers?
+  answers:
+    'no': not competition
+    'yes': competition
+    unclear: unclear
+  maps_to:
+    sell:
+    - offer_received
+    - offer_accepted
+- name: lease_renewal_or_termination
+  group: llm
+  text: Does this communication discuss a lease renewal, an N-form notice, a termination, or an end-of-term
+    for an existing tenancy?
+  answers:
+    'no': not renewal or termination
+    'yes': renewal or termination
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - lease_closed_lessor
+    lease_in:
+    - lease_closed_lessee
+- name: key_or_access_arrangement
+  group: llm
+  text: Does this communication arrange pre-occupancy access or a lease key handoff, as distinct from
+    a sale possession or closing handover?
+  answers:
+    'no': not access
+    'yes': access
+    unclear: unclear
+  maps_to:
+    lease_out:
+    - keys_delivered
+    lease_in:
+    - keys_received
+
+- name: appointment_requested
+  group: llm
+  text: Does this communication explicitly ask to schedule an appointment, meeting, call, showing, inspection, appraisal, signing, walkthrough, or key handoff?
+  answers:
+    'no': not appointment requested
+    'yes': appointment requested
+    unclear: unclear
+  maps_to: {}
+- name: appointment_proposed
+  group: llm
+  text: Does this communication explicitly propose one or more appointment times?
+  answers:
+    'no': not appointment proposed
+    'yes': appointment proposed
+    unclear: unclear
+  maps_to: {}
+- name: appointment_confirmed
+  group: llm
+  text: Does this communication explicitly confirm an appointment time or attendance plan?
+  answers:
+    'no': not appointment confirmed
+    'yes': appointment confirmed
+    unclear: unclear
+  maps_to: {}
+- name: appointment_rescheduled
+  group: llm
+  text: Does this communication explicitly reschedule an appointment or propose moving it to another time?
+  answers:
+    'no': not appointment rescheduled
+    'yes': appointment rescheduled
+    unclear: unclear
+  maps_to: {}
+- name: appointment_cancelled
+  group: llm
+  text: Does this communication explicitly cancel an appointment or say an appointment will not happen?
+  answers:
+    'no': not appointment cancelled
+    'yes': appointment cancelled
+    unclear: unclear
+  maps_to: {}
+- name: availability_requested
+  group: llm
+  text: Does this communication explicitly ask someone for their availability?
+  answers:
+    'no': not availability requested
+    'yes': availability requested
+    unclear: unclear
+  maps_to: {}
+- name: availability_provided
+  group: llm
+  text: Does this communication explicitly provide availability or available time windows?
+  answers:
+    'no': not availability provided
+    'yes': availability provided
+    unclear: unclear
+  maps_to: {}
+- name: document_sent
+  group: llm
+  text: Does this communication explicitly say a document was sent, attached, uploaded, or forwarded?
+  answers:
+    'no': not document sent
+    'yes': document sent
+    unclear: unclear
+  maps_to: {}
+- name: document_received
+  group: llm
+  text: Does this communication explicitly say a document was received?
+  answers:
+    'no': not document received
+    'yes': document received
+    unclear: unclear
+  maps_to: {}
+- name: document_missing
+  group: llm
+  text: Does this communication explicitly say a document is missing or still needed?
+  answers:
+    'no': not document missing
+    'yes': document missing
+    unclear: unclear
+  maps_to: {}
+- name: document_incomplete
+  group: llm
+  text: Does this communication explicitly say a document is incomplete, wrong, unsigned, or needs correction?
+  answers:
+    'no': not document incomplete
+    'yes': document incomplete
+    unclear: unclear
+  maps_to: {}
+- name: document_review_requested
+  group: llm
+  text: Does this communication explicitly ask someone to review a document?
+  answers:
+    'no': not document review requested
+    'yes': document review requested
+    unclear: unclear
+  maps_to: {}
+- name: signature_requested
+  group: llm
+  text: Does this communication explicitly ask someone to sign or initial a document?
+  answers:
+    'no': not signature requested
+    'yes': signature requested
+    unclear: unclear
+  maps_to: {}
+- name: signature_completed
+  group: llm
+  text: Does this communication explicitly say a signature or initials were completed?
+  answers:
+    'no': not signature completed
+    'yes': signature completed
+    unclear: unclear
+  maps_to: {}
+- name: signature_missing
+  group: llm
+  text: Does this communication explicitly say a required signature or initials are missing?
+  answers:
+    'no': not signature missing
+    'yes': signature missing
+    unclear: unclear
+  maps_to: {}
+- name: identity_document_requested
+  group: llm
+  text: Does this communication explicitly request ID, identification, FINTRAC information, or identity documents?
+  answers:
+    'no': not identity document requested
+    'yes': identity document requested
+    unclear: unclear
+  maps_to: {}
+- name: proof_of_funds_requested
+  group: llm
+  text: Does this communication explicitly request proof of funds, bank proof, or similar financial evidence?
+  answers:
+    'no': not proof of funds requested
+    'yes': proof of funds requested
+    unclear: unclear
+  maps_to: {}
+- name: insurance_document_requested
+  group: llm
+  text: Does this communication explicitly request proof of insurance or an insurance binder?
+  answers:
+    'no': not insurance document requested
+    'yes': insurance document requested
+    unclear: unclear
+  maps_to: {}
+- name: receipt_provided
+  group: llm
+  text: Does this communication explicitly provide or mention a receipt for payment, deposit, or documents?
+  answers:
+    'no': not receipt provided
+    'yes': receipt provided
+    unclear: unclear
+  maps_to: {}
+- name: seller_consult_requested
+  group: llm
+  text: Does this communication explicitly request a seller consultation, listing consultation, or property value meeting?
+  answers:
+    'no': not seller consult requested
+    'yes': seller consult requested
+    unclear: unclear
+  maps_to: {}
+- name: property_valuation_discussed
+  group: llm
+  text: Does this communication explicitly discuss a property valuation, CMA, market value, or pricing opinion?
+  answers:
+    'no': not property valuation discussed
+    'yes': property valuation discussed
+    unclear: unclear
+  maps_to: {}
+- name: list_price_strategy_discussed
+  group: llm
+  text: Does this communication explicitly discuss list price strategy or pricing approach for going to market?
+  answers:
+    'no': not list price strategy discussed
+    'yes': list price strategy discussed
+    unclear: unclear
+  maps_to: {}
+- name: commission_discussed
+  group: llm
+  text: Does this communication explicitly discuss commission, fees, or compensation for the real estate service?
+  answers:
+    'no': not commission discussed
+    'yes': commission discussed
+    unclear: unclear
+  maps_to: {}
+- name: listing_agreement_sent
+  group: llm
+  text: Does this communication explicitly say a listing agreement was sent or prepared for signing?
+  answers:
+    'no': not listing agreement sent
+    'yes': listing agreement sent
+    unclear: unclear
+  maps_to: {}
+- name: listing_agreement_signed
+  group: llm
+  text: Does this communication explicitly say a listing agreement was signed?
+  answers:
+    'no': not listing agreement signed
+    'yes': listing agreement signed
+    unclear: unclear
+  maps_to: {}
+- name: listing_photos_scheduled
+  group: llm
+  text: Does this communication explicitly schedule listing photos, scans, floorplans, measurement, or media?
+  answers:
+    'no': not listing photos scheduled
+    'yes': listing photos scheduled
+    unclear: unclear
+  maps_to: {}
+- name: listing_photos_completed
+  group: llm
+  text: Does this communication explicitly say listing photos, scans, floorplans, or media were completed?
+  answers:
+    'no': not listing photos completed
+    'yes': listing photos completed
+    unclear: unclear
+  maps_to: {}
+- name: staging_consult_scheduled
+  group: llm
+  text: Does this communication explicitly schedule or discuss a staging consultation?
+  answers:
+    'no': not staging consult scheduled
+    'yes': staging consult scheduled
+    unclear: unclear
+  maps_to: {}
+- name: repairs_before_listing_discussed
+  group: llm
+  text: Does this communication explicitly discuss repairs or fixes before listing a property?
+  answers:
+    'no': not repairs before listing discussed
+    'yes': repairs before listing discussed
+    unclear: unclear
+  maps_to: {}
+- name: cleaning_before_listing_discussed
+  group: llm
+  text: Does this communication explicitly discuss cleaning or decluttering before listing a property?
+  answers:
+    'no': not cleaning before listing discussed
+    'yes': cleaning before listing discussed
+    unclear: unclear
+  maps_to: {}
+- name: showing_instructions_discussed
+  group: llm
+  text: Does this communication explicitly discuss showing instructions, access instructions, lockbox instructions, or notice requirements?
+  answers:
+    'no': not showing instructions discussed
+    'yes': showing instructions discussed
+    unclear: unclear
+  maps_to: {}
+- name: offer_presentation_date_set
+  group: llm
+  text: Does this communication explicitly set or discuss an offer presentation date or time?
+  answers:
+    'no': not offer presentation date set
+    'yes': offer presentation date set
+    unclear: unclear
+  maps_to: {}
+- name: open_house_scheduled
+  group: llm
+  text: Does this communication explicitly schedule an open house?
+  answers:
+    'no': not open house scheduled
+    'yes': open house scheduled
+    unclear: unclear
+  maps_to: {}
+- name: listing_price_change_discussed
+  group: llm
+  text: Does this communication explicitly discuss changing the listing price?
+  answers:
+    'no': not listing price change discussed
+    'yes': listing price change discussed
+    unclear: unclear
+  maps_to: {}
+- name: search_criteria_changed
+  group: llm
+  text: Does this communication explicitly say the client search criteria changed?
+  answers:
+    'no': not search criteria changed
+    'yes': search criteria changed
+    unclear: unclear
+  maps_to: {}
+- name: property_shortlisted
+  group: llm
+  text: Does this communication explicitly indicate a property was shortlisted, saved, or selected for consideration?
+  answers:
+    'no': not property shortlisted
+    'yes': property shortlisted
+    unclear: unclear
+  maps_to: {}
+- name: property_rejected_by_client
+  group: llm
+  text: Does this communication explicitly say the client rejected or is not interested in a property?
+  answers:
+    'no': not property rejected by client
+    'yes': property rejected by client
+    unclear: unclear
+  maps_to: {}
+- name: property_interest_expressed
+  group: llm
+  text: Does this communication explicitly express interest in a specific property?
+  answers:
+    'no': not property interest expressed
+    'yes': property interest expressed
+    unclear: unclear
+  maps_to: {}
+- name: showing_cancelled
+  group: llm
+  text: Does this communication explicitly cancel a showing?
+  answers:
+    'no': not showing cancelled
+    'yes': showing cancelled
+    unclear: unclear
+  maps_to: {}
+- name: showing_feedback_positive
+  group: llm
+  text: Does this communication explicitly provide positive feedback after a showing or tour?
+  answers:
+    'no': not showing feedback positive
+    'yes': showing feedback positive
+    unclear: unclear
+  maps_to: {}
+- name: showing_feedback_negative
+  group: llm
+  text: Does this communication explicitly provide negative feedback after a showing or tour?
+  answers:
+    'no': not showing feedback negative
+    'yes': showing feedback negative
+    unclear: unclear
+  maps_to: {}
+- name: second_showing_requested
+  group: llm
+  text: Does this communication explicitly request a second showing or return visit?
+  answers:
+    'no': not second showing requested
+    'yes': second showing requested
+    unclear: unclear
+  maps_to: {}
+- name: client_wants_to_offer
+  group: llm
+  text: Does this communication explicitly say the client wants to make or consider an offer?
+  answers:
+    'no': not client wants to offer
+    'yes': client wants to offer
+    unclear: unclear
+  maps_to: {}
+- name: comparable_sales_requested
+  group: llm
+  text: Does this communication explicitly request comparable sales, comps, or market comparables?
+  answers:
+    'no': not comparable sales requested
+    'yes': comparable sales requested
+    unclear: unclear
+  maps_to: {}
+- name: offer_intent_stated
+  group: llm
+  text: Does this communication explicitly state an intent to make, submit, receive, or work on an offer?
+  answers:
+    'no': not offer intent stated
+    'yes': offer intent stated
+    unclear: unclear
+  maps_to: {}
+- name: offer_terms_discussed
+  group: llm
+  text: Does this communication explicitly discuss offer terms such as price, deposit, closing, conditions, inclusions, or irrevocable time?
+  answers:
+    'no': not offer terms discussed
+    'yes': offer terms discussed
+    unclear: unclear
+  maps_to: {}
+- name: offer_drafted
+  group: llm
+  text: Does this communication explicitly say an offer was drafted or is being prepared?
+  answers:
+    'no': not offer drafted
+    'yes': offer drafted
+    unclear: unclear
+  maps_to: {}
+- name: offer_sent_for_signature
+  group: llm
+  text: Does this communication explicitly say an offer was sent for signature?
+  answers:
+    'no': not offer sent for signature
+    'yes': offer sent for signature
+    unclear: unclear
+  maps_to: {}
+- name: offer_signed_by_client
+  group: llm
+  text: Does this communication explicitly say the client signed the offer?
+  answers:
+    'no': not offer signed by client
+    'yes': offer signed by client
+    unclear: unclear
+  maps_to: {}
+- name: offer_submitted_narrow
+  group: llm
+  text: Does this communication explicitly say an offer was submitted, registered, or delivered to the other side?
+  answers:
+    'no': not offer submitted
+    'yes': offer submitted
+    unclear: unclear
+  maps_to: {}
+- name: offer_received_narrow
+  group: llm
+  text: Does this communication explicitly say an offer was received?
+  answers:
+    'no': not offer received
+    'yes': offer received
+    unclear: unclear
+  maps_to: {}
+- name: offer_rejected
+  group: llm
+  text: Does this communication explicitly say an offer was rejected?
+  answers:
+    'no': not offer rejected
+    'yes': offer rejected
+    unclear: unclear
+  maps_to: {}
+- name: offer_expired
+  group: llm
+  text: Does this communication explicitly say an offer expired?
+  answers:
+    'no': not offer expired
+    'yes': offer expired
+    unclear: unclear
+  maps_to: {}
+- name: offer_withdrawn
+  group: llm
+  text: Does this communication explicitly say an offer was withdrawn?
+  answers:
+    'no': not offer withdrawn
+    'yes': offer withdrawn
+    unclear: unclear
+  maps_to: {}
+- name: counteroffer_received
+  group: llm
+  text: Does this communication explicitly say a counteroffer or signback was received?
+  answers:
+    'no': not counteroffer received
+    'yes': counteroffer received
+    unclear: unclear
+  maps_to: {}
+- name: counteroffer_sent
+  group: llm
+  text: Does this communication explicitly say a counteroffer or signback was sent?
+  answers:
+    'no': not counteroffer sent
+    'yes': counteroffer sent
+    unclear: unclear
+  maps_to: {}
+- name: multiple_offers_reported
+  group: llm
+  text: Does this communication explicitly report multiple offers, competing offers, or a bidding situation?
+  answers:
+    'no': not multiple offers reported
+    'yes': multiple offers reported
+    unclear: unclear
+  maps_to: {}
+- name: irrevocable_deadline_stated
+  group: llm
+  text: Does this communication explicitly state an irrevocable deadline or offer expiry deadline?
+  answers:
+    'no': not irrevocable deadline stated
+    'yes': irrevocable deadline stated
+    unclear: unclear
+  maps_to: {}
+- name: conditional_acceptance_reported
+  group: llm
+  text: Does this communication explicitly say an offer was accepted but remains conditional?
+  answers:
+    'no': not conditional acceptance reported
+    'yes': conditional acceptance reported
+    unclear: unclear
+  maps_to: {}
+- name: firm_acceptance_reported
+  group: llm
+  text: Does this communication explicitly say the deal is accepted firm or has become firm?
+  answers:
+    'no': not firm acceptance reported
+    'yes': firm acceptance reported
+    unclear: unclear
+  maps_to: {}
+- name: financing_condition_discussed
+  group: llm
+  text: Does this communication explicitly discuss a financing condition?
+  answers:
+    'no': not financing condition discussed
+    'yes': financing condition discussed
+    unclear: unclear
+  maps_to: {}
+- name: inspection_condition_discussed
+  group: llm
+  text: Does this communication explicitly discuss an inspection condition?
+  answers:
+    'no': not inspection condition discussed
+    'yes': inspection condition discussed
+    unclear: unclear
+  maps_to: {}
+- name: status_certificate_condition_discussed
+  group: llm
+  text: Does this communication explicitly discuss a status certificate or condo document condition?
+  answers:
+    'no': not status certificate condition discussed
+    'yes': status certificate condition discussed
+    unclear: unclear
+  maps_to: {}
+- name: condition_fulfilled_reported
+  group: llm
+  text: Does this communication explicitly say a condition was fulfilled or satisfied?
+  answers:
+    'no': not condition fulfilled reported
+    'yes': condition fulfilled reported
+    unclear: unclear
+  maps_to: {}
+- name: condition_waiver_requested
+  group: llm
+  text: Does this communication explicitly request waiving or removing a condition?
+  answers:
+    'no': not condition waiver requested
+    'yes': condition waiver requested
+    unclear: unclear
+  maps_to: {}
+- name: condition_waiver_signed
+  group: llm
+  text: Does this communication explicitly say a condition waiver was signed?
+  answers:
+    'no': not condition waiver signed
+    'yes': condition waiver signed
+    unclear: unclear
+  maps_to: {}
+- name: condition_extension_requested
+  group: llm
+  text: Does this communication explicitly request an extension for a condition deadline?
+  answers:
+    'no': not condition extension requested
+    'yes': condition extension requested
+    unclear: unclear
+  maps_to: {}
+- name: condition_deadline_approaching
+  group: llm
+  text: Does this communication explicitly warn that a condition deadline is approaching?
+  answers:
+    'no': not condition deadline approaching
+    'yes': condition deadline approaching
+    unclear: unclear
+  maps_to: {}
+- name: inspection_scheduled
+  group: llm
+  text: Does this communication explicitly schedule an inspection?
+  answers:
+    'no': not inspection scheduled
+    'yes': inspection scheduled
+    unclear: unclear
+  maps_to: {}
+- name: inspection_completed
+  group: llm
+  text: Does this communication explicitly say an inspection was completed?
+  answers:
+    'no': not inspection completed
+    'yes': inspection completed
+    unclear: unclear
+  maps_to: {}
+- name: inspection_report_received
+  group: llm
+  text: Does this communication explicitly say an inspection report was received?
+  answers:
+    'no': not inspection report received
+    'yes': inspection report received
+    unclear: unclear
+  maps_to: {}
+- name: repair_request_made
+  group: llm
+  text: Does this communication explicitly make or discuss a repair request?
+  answers:
+    'no': not repair request made
+    'yes': repair request made
+    unclear: unclear
+  maps_to: {}
+- name: repair_credit_requested
+  group: llm
+  text: Does this communication explicitly request a repair credit, price credit, or concession for repairs?
+  answers:
+    'no': not repair credit requested
+    'yes': repair credit requested
+    unclear: unclear
+  maps_to: {}
+- name: mortgage_application_submitted
+  group: llm
+  text: Does this communication explicitly say a mortgage or financing application was submitted?
+  answers:
+    'no': not mortgage application submitted
+    'yes': mortgage application submitted
+    unclear: unclear
+  maps_to: {}
+- name: mortgage_commitment_received
+  group: llm
+  text: Does this communication explicitly say a mortgage commitment or approval was received?
+  answers:
+    'no': not mortgage commitment received
+    'yes': mortgage commitment received
+    unclear: unclear
+  maps_to: {}
+- name: financing_delay_reported
+  group: llm
+  text: Does this communication explicitly report a financing or lender delay?
+  answers:
+    'no': not financing delay reported
+    'yes': financing delay reported
+    unclear: unclear
+  maps_to: {}
+- name: financing_declined_reported
+  group: llm
+  text: Does this communication explicitly say financing was declined or not approved?
+  answers:
+    'no': not financing declined reported
+    'yes': financing declined reported
+    unclear: unclear
+  maps_to: {}
+- name: appraisal_ordered
+  group: llm
+  text: Does this communication explicitly say an appraisal was ordered?
+  answers:
+    'no': not appraisal ordered
+    'yes': appraisal ordered
+    unclear: unclear
+  maps_to: {}
+- name: appraisal_scheduled
+  group: llm
+  text: Does this communication explicitly schedule an appraisal?
+  answers:
+    'no': not appraisal scheduled
+    'yes': appraisal scheduled
+    unclear: unclear
+  maps_to: {}
+- name: appraisal_value_issue_reported
+  group: llm
+  text: Does this communication explicitly report an appraisal value issue or shortfall?
+  answers:
+    'no': not appraisal value issue reported
+    'yes': appraisal value issue reported
+    unclear: unclear
+  maps_to: {}
+- name: deposit_instructions_sent
+  group: llm
+  text: Does this communication explicitly send or mention deposit delivery instructions?
+  answers:
+    'no': not deposit instructions sent
+    'yes': deposit instructions sent
+    unclear: unclear
+  maps_to: {}
+- name: deposit_requested
+  group: llm
+  text: Does this communication explicitly request a deposit payment or delivery?
+  answers:
+    'no': not deposit requested
+    'yes': deposit requested
+    unclear: unclear
+  maps_to: {}
+- name: deposit_delivered
+  group: llm
+  text: Does this communication explicitly say a deposit was delivered, wired, e-transferred, or dropped off?
+  answers:
+    'no': not deposit delivered
+    'yes': deposit delivered
+    unclear: unclear
+  maps_to: {}
+- name: deposit_received
+  group: llm
+  text: Does this communication explicitly say a deposit was received?
+  answers:
+    'no': not deposit received
+    'yes': deposit received
+    unclear: unclear
+  maps_to: {}
+- name: deposit_late_or_missing
+  group: llm
+  text: Does this communication explicitly say a deposit is late, missing, or not yet received?
+  answers:
+    'no': not deposit late or missing
+    'yes': deposit late or missing
+    unclear: unclear
+  maps_to: {}
+- name: bank_draft_requested
+  group: llm
+  text: Does this communication explicitly request a bank draft or certified funds?
+  answers:
+    'no': not bank draft requested
+    'yes': bank draft requested
+    unclear: unclear
+  maps_to: {}
+- name: closing_funds_requested
+  group: llm
+  text: Does this communication explicitly request closing funds or funds to close?
+  answers:
+    'no': not closing funds requested
+    'yes': closing funds requested
+    unclear: unclear
+  maps_to: {}
+- name: shortfall_or_funds_issue_reported
+  group: llm
+  text: Does this communication explicitly report a funds shortfall or payment problem?
+  answers:
+    'no': not shortfall or funds issue reported
+    'yes': shortfall or funds issue reported
+    unclear: unclear
+  maps_to: {}
+- name: lawyer_info_requested
+  group: llm
+  text: Does this communication explicitly request lawyer contact information?
+  answers:
+    'no': not lawyer info requested
+    'yes': lawyer info requested
+    unclear: unclear
+  maps_to: {}
+- name: lawyer_info_provided
+  group: llm
+  text: Does this communication explicitly provide lawyer contact information?
+  answers:
+    'no': not lawyer info provided
+    'yes': lawyer info provided
+    unclear: unclear
+  maps_to: {}
+- name: lawyer_handoff_completed
+  group: llm
+  text: Does this communication explicitly say the file or documents were sent to the lawyer?
+  answers:
+    'no': not lawyer handoff completed
+    'yes': lawyer handoff completed
+    unclear: unclear
+  maps_to: {}
+- name: title_issue_reported
+  group: llm
+  text: Does this communication explicitly report a title issue, title search issue, or requisition issue?
+  answers:
+    'no': not title issue reported
+    'yes': title issue reported
+    unclear: unclear
+  maps_to: {}
+- name: statement_of_adjustments_received
+  group: llm
+  text: Does this communication explicitly say the statement of adjustments was received?
+  answers:
+    'no': not statement of adjustments received
+    'yes': statement of adjustments received
+    unclear: unclear
+  maps_to: {}
+- name: closing_documents_sent
+  group: llm
+  text: Does this communication explicitly say closing documents were sent?
+  answers:
+    'no': not closing documents sent
+    'yes': closing documents sent
+    unclear: unclear
+  maps_to: {}
+- name: closing_documents_signed
+  group: llm
+  text: Does this communication explicitly say closing documents were signed?
+  answers:
+    'no': not closing documents signed
+    'yes': closing documents signed
+    unclear: unclear
+  maps_to: {}
+- name: closing_date_confirmed
+  group: llm
+  text: Does this communication explicitly confirm the closing date or possession date?
+  answers:
+    'no': not closing date confirmed
+    'yes': closing date confirmed
+    unclear: unclear
+  maps_to: {}
+- name: closing_delay_reported
+  group: llm
+  text: Does this communication explicitly report a closing delay?
+  answers:
+    'no': not closing delay reported
+    'yes': closing delay reported
+    unclear: unclear
+  maps_to: {}
+- name: closing_completed_reported
+  group: llm
+  text: Does this communication explicitly say closing completed or the transaction closed?
+  answers:
+    'no': not closing completed reported
+    'yes': closing completed reported
+    unclear: unclear
+  maps_to: {}
+- name: keys_released
+  group: llm
+  text: Does this communication explicitly say keys were released, picked up, delivered, or made available?
+  answers:
+    'no': not keys released
+    'yes': keys released
+    unclear: unclear
+  maps_to: {}
+- name: keys_missing_or_delayed
+  group: llm
+  text: Does this communication explicitly say keys are missing or delayed?
+  answers:
+    'no': not keys missing or delayed
+    'yes': keys missing or delayed
+    unclear: unclear
+  maps_to: {}
+- name: tenant_screening_started
+  group: llm
+  text: Does this communication explicitly say tenant screening started?
+  answers:
+    'no': not tenant screening started
+    'yes': tenant screening started
+    unclear: unclear
+  maps_to: {}
+- name: credit_check_requested
+  group: llm
+  text: Does this communication explicitly request a credit check or credit report?
+  answers:
+    'no': not credit check requested
+    'yes': credit check requested
+    unclear: unclear
+  maps_to: {}
+- name: credit_check_completed
+  group: llm
+  text: Does this communication explicitly say a credit check was completed?
+  answers:
+    'no': not credit check completed
+    'yes': credit check completed
+    unclear: unclear
+  maps_to: {}
+- name: guarantor_requested
+  group: llm
+  text: Does this communication explicitly request a guarantor or co-signer?
+  answers:
+    'no': not guarantor requested
+    'yes': guarantor requested
+    unclear: unclear
+  maps_to: {}
+- name: guarantor_provided
+  group: llm
+  text: Does this communication explicitly say a guarantor or co-signer was provided?
+  answers:
+    'no': not guarantor provided
+    'yes': guarantor provided
+    unclear: unclear
+  maps_to: {}
+- name: tenant_approved
+  group: llm
+  text: Does this communication explicitly say a tenant or rental application was approved?
+  answers:
+    'no': not tenant approved
+    'yes': tenant approved
+    unclear: unclear
+  maps_to: {}
+- name: tenant_declined
+  group: llm
+  text: Does this communication explicitly say a tenant or rental application was declined?
+  answers:
+    'no': not tenant declined
+    'yes': tenant declined
+    unclear: unclear
+  maps_to: {}
+- name: lease_agreement_sent
+  group: llm
+  text: Does this communication explicitly say a lease agreement was sent?
+  answers:
+    'no': not lease agreement sent
+    'yes': lease agreement sent
+    unclear: unclear
+  maps_to: {}
+- name: lease_agreement_signed
+  group: llm
+  text: Does this communication explicitly say a lease agreement was signed?
+  answers:
+    'no': not lease agreement signed
+    'yes': lease agreement signed
+    unclear: unclear
+  maps_to: {}
+- name: first_last_deposit_requested
+  group: llm
+  text: Does this communication explicitly request first and last month rent or a lease deposit?
+  answers:
+    'no': not first last deposit requested
+    'yes': first last deposit requested
+    unclear: unclear
+  maps_to: {}
+- name: first_last_deposit_received
+  group: llm
+  text: Does this communication explicitly say first and last month rent or a lease deposit was received?
+  answers:
+    'no': not first last deposit received
+    'yes': first last deposit received
+    unclear: unclear
+  maps_to: {}
+- name: lease_start_date_confirmed
+  group: llm
+  text: Does this communication explicitly confirm a lease start date or move-in date?
+  answers:
+    'no': not lease start date confirmed
+    'yes': lease start date confirmed
+    unclear: unclear
+  maps_to: {}
+- name: tenant_insurance_requested
+  group: llm
+  text: Does this communication explicitly request tenant insurance?
+  answers:
+    'no': not tenant insurance requested
+    'yes': tenant insurance requested
+    unclear: unclear
+  maps_to: {}
+- name: lease_renewal_discussed
+  group: llm
+  text: Does this communication explicitly discuss lease renewal?
+  answers:
+    'no': not lease renewal discussed
+    'yes': lease renewal discussed
+    unclear: unclear
+  maps_to: {}
+- name: lease_termination_notice_discussed
+  group: llm
+  text: Does this communication explicitly discuss lease termination notice or an N-form notice?
+  answers:
+    'no': not lease termination notice discussed
+    'yes': lease termination notice discussed
+    unclear: unclear
+  maps_to: {}
+- name: agent_action_requested
+  group: llm
+  text: Does this communication explicitly ask the agent or internal team to take an action?
+  answers:
+    'no': not agent action requested
+    'yes': agent action requested
+    unclear: unclear
+  maps_to: {}
+- name: client_action_requested
+  group: llm
+  text: Does this communication explicitly ask the client to take an action?
+  answers:
+    'no': not client action requested
+    'yes': client action requested
+    unclear: unclear
+  maps_to: {}
+- name: third_party_action_requested
+  group: llm
+  text: Does this communication explicitly ask a lawyer, lender, inspector, appraiser, or other third party to take an action?
+  answers:
+    'no': not third party action requested
+    'yes': third party action requested
+    unclear: unclear
+  maps_to: {}
+- name: waiting_on_agent
+  group: llm
+  text: Does this communication explicitly indicate the next step is waiting on the agent or internal team?
+  answers:
+    'no': not waiting on agent
+    'yes': waiting on agent
+    unclear: unclear
+  maps_to: {}
+- name: waiting_on_third_party
+  group: llm
+  text: Does this communication explicitly indicate the next step is waiting on a third party?
+  answers:
+    'no': not waiting on third party
+    'yes': waiting on third party
+    unclear: unclear
+  maps_to: {}
+- name: decision_required
+  group: llm
+  text: Does this communication explicitly require a decision or approval?
+  answers:
+    'no': not decision required
+    'yes': decision required
+    unclear: unclear
+  maps_to: {}
+- name: approval_given
+  group: llm
+  text: Does this communication explicitly give approval or permission?
+  answers:
+    'no': not approval given
+    'yes': approval given
+    unclear: unclear
+  maps_to: {}
+- name: approval_denied
+  group: llm
+  text: Does this communication explicitly deny approval or permission?
+  answers:
+    'no': not approval denied
+    'yes': approval denied
+    unclear: unclear
+  maps_to: {}
+- name: client_objection_price
+  group: llm
+  text: Does this communication explicitly state a client objection about price, value, affordability, rent, or commission?
+  answers:
+    'no': not client objection price
+    'yes': client objection price
+    unclear: unclear
+  maps_to: {}
+- name: client_objection_timing
+  group: llm
+  text: Does this communication explicitly state a client objection about timing, dates, deadlines, or schedule?
+  answers:
+    'no': not client objection timing
+    'yes': client objection timing
+    unclear: unclear
+  maps_to: {}
+- name: missing_information_blocker
+  group: llm
+  text: Does this communication explicitly say missing information is blocking progress?
+  answers:
+    'no': not missing information blocker
+    'yes': missing information blocker
+    unclear: unclear
+  maps_to: {}
+- name: missing_signature_blocker
+  group: llm
+  text: Does this communication explicitly say a missing signature is blocking progress?
+  answers:
+    'no': not missing signature blocker
+    'yes': missing signature blocker
+    unclear: unclear
+  maps_to: {}
+- name: missed_deadline_reported
+  group: llm
+  text: Does this communication explicitly report that a deadline was missed?
+  answers:
+    'no': not missed deadline reported
+    'yes': missed deadline reported
+    unclear: unclear
+  maps_to: {}
+- name: client_frustration_expressed
+  group: llm
+  text: Does this communication explicitly express client frustration, dissatisfaction, anger, or complaint?
+  answers:
+    'no': not client frustration expressed
+    'yes': client frustration expressed
+    unclear: unclear
+  maps_to: {}
+- name: client_confusion_expressed
+  group: llm
+  text: Does this communication explicitly express client confusion or uncertainty about the process?
+  answers:
+    'no': not client confusion expressed
+    'yes': client confusion expressed
+    unclear: unclear
+  maps_to: {}
+- name: client_gratitude_expressed
+  group: llm
+  text: Does this communication explicitly express client gratitude or thanks?
+  answers:
+    'no': not client gratitude expressed
+    'yes': client gratitude expressed
+    unclear: unclear
+  maps_to: {}
+- name: client_working_with_other_agent
+  group: llm
+  text: Does this communication explicitly say the client is working with another agent or has an agency conflict?
+  answers:
+    'no': not client working with other agent
+    'yes': client working with other agent
+    unclear: unclear
+  maps_to: {}
+- name: past_client_reengagement
+  group: llm
+  text: Does this communication explicitly indicate a past client is re-engaging for new work?
+  answers:
+    'no': not past client reengagement
+    'yes': past client reengagement
+    unclear: unclear
+  maps_to: {}
+- name: warm_referral_introduction
+  group: llm
+  text: Does this communication explicitly introduce a referred prospect or mention a warm referral?
+  answers:
+    'no': not warm referral introduction
+    'yes': warm referral introduction
+    unclear: unclear
+  maps_to: {}
+- name: automated_portal_notification
+  group: llm
+  text: Does this communication appear to be an automated portal, calendar, delivery, or document-platform notification?
+  answers:
+    'no': not automated portal notification
+    'yes': automated portal notification
+    unclear: unclear
+  maps_to: {}
+- name: newsletter_or_market_update
+  group: llm
+  text: Does this communication appear to be a newsletter, market update, or marketing blast rather than a direct deal message?
+  answers:
+    'no': not newsletter or market update
+    'yes': newsletter or market update
+    unclear: unclear
+  maps_to: {}
+- name: personal_non_deal_message
+  group: llm
+  text: Does this communication explicitly appear personal and unrelated to a real estate deal?
+  answers:
+    'no': not personal non deal message
+    'yes': personal non deal message
+    unclear: unclear
+  maps_to: {}
+- name: memory_hobbies_interests
+  group: llm
+  text: Does this communication explicitly reveal a potential client's hobbies, interests, favorite activities,
+    sports, arts, travel preferences, entertainment preferences, or recurring personal interests?
+  answers:
+    'no': not memory hobbies interests
+    'yes': memory hobbies interests
+    unclear: unclear
+  maps_to: {}
+- name: memory_family_kids
+  group: llm
+  text: Does this communication explicitly reveal a potential client's family situation, children, spouse,
+    partner, relatives, caregiving responsibilities, school needs, or kid-related preferences?
+  answers:
+    'no': not memory family kids
+    'yes': memory family kids
+    unclear: unclear
+  maps_to: {}
+- name: memory_pets
+  group: llm
+  text: Does this communication explicitly reveal that a potential client has pets, pet preferences, pet
+    constraints, animal care needs, or property needs because of pets?
+  answers:
+    'no': not memory pets
+    'yes': memory pets
+    unclear: unclear
+  maps_to: {}
+- name: memory_career_goals
+  group: llm
+  text: Does this communication explicitly reveal a potential client's work situation, career goals, business
+    plans, job change, commute concerns, professional identity, or work-from-home needs?
+  answers:
+    'no': not memory career goals
+    'yes': memory career goals
+    unclear: unclear
+  maps_to: {}
+- name: memory_health_fitness_disabilities
+  group: llm
+  text: Does this communication explicitly reveal a potential client's health, fitness habits, mobility
+    needs, accessibility needs, disability, medical constraints, or wellness preferences?
+  answers:
+    'no': not memory health fitness disabilities
+    'yes': memory health fitness disabilities
+    unclear: unclear
+  maps_to: {}
+- name: memory_core_values
+  group: llm
+  text: Does this communication explicitly reveal a potential client's core values, priorities, lifestyle
+    principles, beliefs about what matters, or non-negotiable personal standards?
+  answers:
+    'no': not memory core values
+    'yes': memory core values
+    unclear: unclear
+  maps_to: {}
+- name: memory_big_dreams
+  group: llm
+  text: Does this communication explicitly reveal a potential client's big dreams, long-term aspirations,
+    future vision, major life goals, or ideal-life plans?
+  answers:
+    'no': not memory big dreams
+    'yes': memory big dreams
+    unclear: unclear
+  maps_to: {}
+- name: memory_stress_triggers
+  group: llm
+  text: Does this communication explicitly reveal a potential client's stress triggers, anxieties, worries,
+    overwhelm points, decision friction, or situations they find especially stressful?
+  answers:
+    'no': not memory stress triggers
+    'yes': memory stress triggers
+    unclear: unclear
+  maps_to: {}
+- name: address_match_to_deal
+  group: derived
+  computed: 'db_trgm: Normalized address / MLS trigram match of the message to an existing deal_candidate.
+    (source: event_entities + deal_candidates)'
+  maps_to: {}
+- name: distinct_property_count
+  group: derived
+  computed: 'window_agg: Count of distinct normalized addresses in the n±10 window (single vs multi).
+    (source: event_entities over window)'
+  maps_to: {}
+- name: mls_or_listing_number
+  group: derived
+  computed: 'regex: Presence of an MLS / listing number. (source: regex on subject+body)'
+  maps_to: {}
+- name: legal_property_identifier
+  group: derived
+  computed: 'regex: Presence of a PIN / parcel-register identifier. (source: regex on subject+body)'
+  maps_to: {}
+- name: repeat_or_returning_client
+  group: derived
+  computed: 'db_join: Sender/client identity matches a prior closed deal. (source: clients + deals history)'
+  maps_to: {}
+- name: concurrent_deal_sides
+  group: derived
+  computed: 'db_graph: Client has >=2 open deals of differing sides (buy+sell at once). (source: deals
+    by client)'
+  maps_to: {}
+- name: dormancy_gap
+  group: derived
+  computed: 'timestamp: Days since the prior in-scope event exceed a reactivation threshold. (source:
+    window timestamps)'
+  maps_to: {}
+- name: has_media_or_link
+  group: derived
+  computed: 'structural: URL or attachment present with low text (channel-shape). (source: raw + body
+    length)'
+  maps_to: {}
+- name: last_confirmed_milestone
+  group: derived
+  computed: 'db_state: Most recent confirmed milestone on the deal-instance and whether this message is
+    before/after it. (source: deal_milestones)'
+  maps_to: {}

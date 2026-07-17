@@ -1,0 +1,47 @@
+# Standalone ClosingThreads email listener + relationship tagger.
+# Reads .env then .env.local (later wins). Put SUPABASE_SERVICE_KEY in
+# .env.local — never commit it.
+#
+#   docker compose up -d
+#   docker compose logs -f listener
+#   docker compose exec listener python -m app.tag    # run tagging on demand
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ct}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ct}
+      POSTGRES_DB: ${POSTGRES_DB:-ct}
+    volumes:
+      - ct-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ct} -d ${POSTGRES_DB:-ct}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  listener:
+    # Stock image + runtime pip install, mirroring the supabase-puller
+    # pattern (bypasses `docker build`). Swap to a Dockerfile if preferred.
+    image: python:3.12-slim
+    working_dir: /srv
+    command: >
+      bash -c "pip install --no-cache-dir -r requirements.txt &&
+               python -m app.main"
+    env_file:
+      - .env
+      - .env.local
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ct}:${POSTGRES_PASSWORD:-ct}@db:5432/${POSTGRES_DB:-ct}
+      PULLER_STATE_PATH: /srv/state/state.json
+    volumes:
+      - ./:/srv
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ct-pgdata:

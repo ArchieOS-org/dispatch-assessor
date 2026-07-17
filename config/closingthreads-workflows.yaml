@@ -1,0 +1,525 @@
+spec_version: 2
+workflow_set: closingthreads-real-estate-v2
+mode: recommend_only
+
+# These are the only public operations in the signal-to-flow pipeline.
+functions:
+- assess_message
+- recognize_flow
+- plan_signal_drift
+- estimate_labeling_cost
+- read_workflow_rules
+
+goals:
+- detect_active_buy_sell_or_lease_flow
+- detect_pre_flow_watch_signals
+- present_representation_packages
+- present_listing_or_lease_packages
+- prepare_offer_counteroffer_or_signback_documents
+- prepare_condition_waiver_or_fulfillment_documents
+- request_identity_insurance_or_compliance_evidence
+- track_deposits_and_receipts
+- track_lawyer_handoff_and_closing_packages
+- track_keys_and_possession
+- suppress_marketing_personal_and_no_deal_messages
+
+signal_policy:
+  outcomes:
+    'yes': 1.0
+    'no': 0.0
+    unclear: 0.0
+  trigger_score: 2.0
+  adjacency:
+    initial_radius: 1
+    expanded_radius: 3
+    additional_signal_score: 1.0
+    channels:
+    - email
+    - sms
+    - placeholder
+  partner_adjacency:
+    max_hours: 336
+    strong_detail_types:
+    - PROPERTY_ADDRESS
+    - MLS_NUMBER
+    weak_detail_types:
+    - POSTAL_CODE
+    role_labels:
+    - relationship_lawyer_revealed
+    - relationship_lender_revealed
+    - waiting_on_third_party
+    - third_party_action_requested
+    role_values:
+    - lawyer
+    - lender
+    - mortgage_broker
+    - cooperating_agent
+    - insurer
+    - inspector
+
+suppression_labels:
+- marketing_email
+- newsletter_or_market_update
+- personal_non_deal_message
+- admin_email
+- not_deal
+- not_deal_relevance
+
+defaults:
+  mode: recommend_only
+  tool_candidates:
+  - closingthreads_sign.list_templates
+  - closingthreads_sign.prepare_submission
+  - human_review
+  presentation_policy: Show the recommendation only. Never send, sign, pay, or contact anyone automatically.
+
+# Families hold shared evidence rules. Each route only supplies what differs.
+action_families:
+- id: representation_package
+  title: Representation package needed
+  goal: present_representation_package
+  why: Representation evidence should surface the correct client package before transaction work proceeds.
+  labels:
+  - representation_paperwork
+  required_confidence: 0.75
+  routes:
+  - id: seller_listing_agreement_needed
+    goal: present_seller_listing_package
+    flow: sell
+    stage: paperwork_signed
+    title: Seller listing agreement needed
+    labels:
+    - listing_agreement_sent
+    - listing_agreement_signed
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - listing_agreement
+    - working_with_realtor
+    - seller_disclosure
+    action: Present the seller listing and disclosure package.
+  - id: buyer_representation_needed
+    goal: present_buyer_representation_package
+    flow: buy
+    stage: buyer_property_inquiry
+    title: Buyer representation package needed
+    labels:
+    - client_search
+    - property_interest_expressed
+    - showing_requested_signal
+    required_details:
+    - client_name
+    documents:
+    - buyer_representation
+    - working_with_realtor
+    action: Present the buyer representation and disclosure package.
+  - id: lease_out_landlord_package_needed
+    goal: present_listing_or_lease_package
+    flow: lease_out
+    stage: lease_paperwork_signed
+    title: Landlord package needed
+    labels:
+    - lease_agreement_form
+    - lease_agreement_sent
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - lease_listing_agreement
+    - landlord_representation
+    - working_with_realtor
+    action: Present the landlord lease-listing package.
+  - id: lease_in_tenant_package_needed
+    goal: present_listing_or_lease_package
+    flow: lease_in
+    stage: application_submitted
+    title: Tenant package needed
+    labels:
+    - application_pending
+    - lease_agreement_form
+    - tenant_screening_started
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - tenant_representation
+    - rental_application
+    action: Prepare or review the tenant application and representation package.
+
+- id: application_review
+  title: Rental application review needed
+  goal: review_rental_application
+  why: Application and screening evidence should be reviewed by the landlord before any decision is recorded.
+  labels:
+  - application_pending
+  - application_decided
+  - tenant_screening_started
+  - credit_check_requested
+  required_confidence: 0.8
+  tool_candidates:
+  - human_review
+  routes:
+  - id: lease_out_application_review_needed
+    flow: lease_out
+    stage: application_received
+    title: Landlord application review needed
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - rental_application
+    - tenant_screening_summary
+    action: Prepare the application evidence for landlord review.
+
+- id: offer_documents
+  title: Offer documents needed
+  goal: prepare_offer_documents
+  why: Offer or signback evidence should surface documents for human review before a response.
+  labels:
+  - offer_stage
+  - offer_terms_discussed
+  required_confidence: 0.8
+  routes:
+  - id: seller_offer_review_needed
+    flow: sell
+    stage: offer_received
+    title: Seller offer review needed
+    labels:
+    - offer_received_narrow
+    - counteroffer_received
+    - counteroffer_sent
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - offer_review
+    - counteroffer_or_signback
+    action: Review the offer and prepare the seller response documents.
+  - id: buyer_offer_signature_package_needed
+    flow: buy
+    stage: offer_submitted
+    title: Buyer offer package needed
+    labels:
+    - offer_drafted
+    - offer_sent_for_signature
+    - offer_signed_by_client
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - agreement_of_purchase_and_sale
+    - offer_summary
+    action: Prepare or review the buyer offer package.
+
+- id: condition_documents
+  title: Condition documents needed
+  goal: prepare_condition_documents
+  why: Condition evidence should surface waiver, fulfillment, or firm-up documents for review.
+  labels:
+  - conditions_stage
+  - condition_waiver_requested
+  - condition_waiver_signed
+  - deal_now_firm
+  - condition_deadline_approaching
+  required_confidence: 0.8
+  routes:
+  - id: seller_condition_documents_needed
+    flow: sell
+    stage: conditions_waived
+    title: Seller condition documents needed
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - condition_waiver
+    - fulfillment_notice
+    - firm_sale_notice
+    action: Review seller conditions and prepare waiver or fulfillment documents.
+  - id: buyer_condition_waiver_needed
+    flow: buy
+    stage: conditions_waived_buy
+    title: Buyer condition documents needed
+    required_details:
+    - client_name
+    - property_address
+    documents:
+    - condition_waiver
+    - fulfillment_notice
+    action: Review buyer conditions and prepare waiver or fulfillment documents.
+
+- id: deposit_tracking
+  title: Deposit follow-up needed
+  goal: track_deposit
+  why: Deposit evidence should surface instructions, delivery, receipt, or missing-payment follow-up.
+  labels:
+  - deposit_stage
+  - deposit_requested
+  - deposit_delivered
+  - deposit_received
+  - deposit_late_or_missing
+  - receipt_provided
+  required_confidence: 0.75
+  tool_candidates:
+  - human_review
+  routes:
+  - id: seller_deposit_receipt_needed
+    flow: sell
+    stage: seller_deposit_received
+    title: Seller deposit receipt follow-up needed
+    required_details:
+    - money_amount
+    documents:
+    - deposit_receipt
+    - deposit_status_followup
+    action: Confirm deposit receipt or missing-deposit follow-up.
+  - id: buyer_deposit_followup_needed
+    flow: buy
+    stage: buyer_deposit_delivered
+    title: Buyer deposit follow-up needed
+    labels:
+    - deposit_instructions_sent
+    required_details:
+    - money_amount
+    documents:
+    - deposit_receipt
+    - deposit_instructions
+    action: Confirm deposit instructions, delivery, or receipt.
+  - id: lease_out_deposit_followup_needed
+    flow: lease_out
+    stage: lease_deposit_received
+    title: Landlord deposit follow-up needed
+    labels:
+    - first_last_deposit_requested
+    - first_last_deposit_received
+    required_details:
+    - money_amount
+    documents:
+    - lease_deposit_receipt
+    - first_last_deposit_confirmation
+    action: Confirm lease deposit receipt or missing-payment follow-up.
+  - id: lease_in_deposit_followup_needed
+    flow: lease_in
+    stage: lease_deposit_delivered
+    title: Tenant deposit follow-up needed
+    labels:
+    - first_last_deposit_requested
+    - first_last_deposit_received
+    required_details:
+    - money_amount
+    documents:
+    - lease_deposit_receipt
+    - first_last_deposit_confirmation
+    action: Confirm lease deposit delivery or receipt.
+
+- id: legal_closing_handoff
+  title: Legal or closing handoff needed
+  goal: track_legal_closing
+  why: Lawyer and closing evidence should surface a manual file handoff or closing checklist.
+  labels:
+  - lawyer_stage
+  - lawyer_info_requested
+  - lawyer_info_provided
+  - lawyer_handoff_completed
+  - closing_stage
+  - closing_documents_sent
+  - closing_documents_signed
+  - closing_date_confirmed
+  required_confidence: 0.8
+  tool_candidates:
+  - human_review
+  routes:
+  - id: seller_lawyer_closing_package_needed
+    flow: sell
+    stage: closing_preparation
+    title: Seller lawyer or closing package needed
+    required_details:
+    - client_name
+    - property_address
+    - closing_date
+    - lawyer_contact
+    documents:
+    - lawyer_handoff_package
+    - closing_package
+    action: Confirm lawyer details and prepare the seller closing handoff.
+  - id: buyer_lawyer_handoff_needed
+    flow: buy
+    stage: lawyer_info_exchanged_buy
+    title: Buyer lawyer handoff needed
+    required_details:
+    - lawyer_contact
+    documents:
+    - lawyer_handoff_package
+    action: Confirm buyer lawyer details and prepare the transaction handoff.
+  - id: buyer_closing_documents_needed
+    flow: buy
+    stage: closing_preparation_buy
+    title: Buyer closing package needed
+    labels:
+    - closing_funds_requested
+    required_details:
+    - closing_date
+    documents:
+    - closing_package
+    - funds_to_close
+    action: Review the buyer closing package and funds-to-close instructions.
+
+- id: possession_keys
+  title: Possession or keys follow-up needed
+  goal: track_possession
+  why: Closing and key evidence should surface possession or delayed-key follow-up.
+  labels:
+  - closed_stage
+  - closing_completed_reported
+  - possession_handover
+  - key_or_access_arrangement
+  - keys_released
+  - keys_missing_or_delayed
+  required_confidence: 0.8
+  tool_candidates:
+  - human_review
+  routes:
+  - id: seller_keys_closed_followup_needed
+    flow: sell
+    stage: closing_complete
+    title: Seller closing or keys follow-up needed
+    required_details:
+    - property_address
+    - closing_date
+    documents:
+    - closing_completion_note
+    - key_release_confirmation
+    action: Confirm seller closing completion, keys, or delayed possession.
+  - id: buyer_keys_closed_followup_needed
+    flow: buy
+    stage: closing_complete_buy
+    title: Buyer closing or keys follow-up needed
+    required_details:
+    - property_address
+    - closing_date
+    documents:
+    - closing_completion_note
+    - key_release_confirmation
+    action: Confirm buyer closing completion, possession, and keys.
+  - id: lease_out_keys_needed
+    flow: lease_out
+    stage: keys_delivered
+    title: Landlord keys or possession follow-up needed
+    required_details:
+    - property_address
+    - lease_start_date
+    documents:
+    - key_release_confirmation
+    - move_in_instruction
+    action: Confirm key delivery, access, and move-in handoff.
+  - id: lease_in_keys_needed
+    flow: lease_in
+    stage: keys_received
+    title: Tenant move-in or keys follow-up needed
+    required_details:
+    - property_address
+    - lease_start_date
+    documents:
+    - key_release_confirmation
+    - move_in_instruction
+    action: Confirm tenant key pickup, access, and move-in handoff.
+
+- id: lease_signing
+  title: Lease signing package needed
+  goal: prepare_lease_documents
+  why: Lease-signing evidence should surface the agreement package for human approval.
+  labels:
+  - transaction_paperwork
+  - lease_agreement_form
+  - lease_agreement_sent
+  - lease_agreement_signed
+  - signature_requested
+  required_confidence: 0.8
+  routes:
+  - id: lease_out_signing_package_needed
+    flow: lease_out
+    stage: lease_signed_lessor
+    title: Landlord lease signing package needed
+    required_details:
+    - client_name
+    - property_address
+    - lease_start_date
+    documents:
+    - agreement_to_lease
+    - ontario_standard_lease
+    action: Prepare or review the landlord lease signing package.
+  - id: lease_in_signing_package_needed
+    flow: lease_in
+    stage: lease_signed_lessee
+    title: Tenant lease signing package needed
+    required_details:
+    - client_name
+    - property_address
+    - lease_start_date
+    documents:
+    - agreement_to_lease
+    - ontario_standard_lease
+    action: Prepare or review the tenant lease signing package.
+
+- id: compliance_evidence
+  title: Compliance evidence needed
+  goal: request_compliance_evidence
+  why: Identity or insurance evidence should be requested only when explicit readiness signals are present.
+  labels:
+  - document_request
+  required_confidence: 0.75
+  tool_candidates:
+  - closingthreads_sign.list_templates
+  - human_review
+  routes:
+  - id: fintrac_identity_needed
+    flow: buy
+    stage: purchase_paperwork_signed
+    title: FINTRAC or identity information needed
+    labels:
+    - transaction_paperwork
+    - identity_document_requested
+    - signature_requested
+    required_details:
+    - client_name
+    documents:
+    - fintrac_identity
+    - identity_verification
+    action: Request or present identity verification documents.
+  - id: lease_in_insurance_needed
+    flow: lease_in
+    stage: lease_closed_lessee
+    title: Tenant insurance needed
+    labels:
+    - tenant_insurance_requested
+    - insurance_document_requested
+    - lease_start_date_confirmed
+    required_details:
+    - client_name
+    - lease_start_date
+    documents:
+    - tenant_insurance_confirmation
+    action: Request or confirm tenant insurance before move-in.
+
+- id: missing_signature
+  title: Missing signature blocker
+  goal: follow_up_missing_signature
+  why: Explicit missing-signature evidence should produce a human follow-up, never an automatic resend.
+  labels:
+  - transaction_paperwork
+  - document_incomplete
+  - signature_missing
+  - missing_signature_blocker
+  required_confidence: 0.8
+  tool_candidates:
+  - human_review
+  routes:
+  - id: missing_signature_blocker_followup
+    flow: buy
+    stage: purchase_paperwork_signed
+    title: Missing signature blocker follow-up needed
+    required_details:
+    - client_name
+    documents:
+    - missing_signature_followup
+    action: Identify the missing signature or initials and prepare a follow-up request.

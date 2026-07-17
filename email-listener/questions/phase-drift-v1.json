@@ -1,0 +1,505 @@
+{
+  "prompt_version": "communication-feature-phase-drift-v1-enum",
+  "question_set": "phase-drift-v1",
+  "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8",
+  "contract": {
+    "assessment_mode": "one narrow assessment per prompt",
+    "allowed_model_outputs": [
+      "no",
+      "yes",
+      "unclear"
+    ],
+    "temperature": 0,
+    "context_radius": 10,
+    "negative_label_semantics": "A negative committed label means this communication does not explicitly evidence that assessment. It is absence-of-evidence for one message plus its context window, not proof the milestone never happened.",
+    "storage": "Additive rows in event_classifier_features under this prompt_version. Older prompt versions are not modified."
+  },
+  "questions": [
+    {
+      "name": "deal_relevance",
+      "prompt": "Does this communication directly discuss a real estate deal or transaction?",
+      "negative": "not deal",
+      "positive": "deal"
+    },
+    {
+      "name": "property_specific",
+      "prompt": "Does this communication directly mention a specific property, address, unit, or listing?",
+      "negative": "not property",
+      "positive": "property"
+    },
+    {
+      "name": "client_search",
+      "prompt": "Does this communication directly discuss a client search for property?",
+      "negative": "not search",
+      "positive": "search"
+    },
+    {
+      "name": "valuation_visit",
+      "prompt": "Does this communication directly discuss a walkthrough, valuation visit, property visit, or listing consult?",
+      "negative": "not walkthrough",
+      "positive": "walkthrough"
+    },
+    {
+      "name": "price_agreed",
+      "prompt": "Does this communication directly state that a listing price, purchase price, rent, or lease price has been agreed?",
+      "negative": "not price agreed",
+      "positive": "price agreed"
+    },
+    {
+      "name": "financing_qualification",
+      "prompt": "Does this communication directly discuss financing, mortgage pre-approval, buyer qualification, tenant credit, references, or tenant qualification?",
+      "negative": "not financing",
+      "positive": "financing"
+    },
+    {
+      "name": "selling_side",
+      "prompt": "Does this communication directly discuss selling or listing a property for the seller side?",
+      "negative": "not selling",
+      "positive": "selling"
+    },
+    {
+      "name": "buying_side",
+      "prompt": "Does this communication directly discuss buying, purchasing, buyer-side work, or a purchaser?",
+      "negative": "not buying",
+      "positive": "buying"
+    },
+    {
+      "name": "leasing_out_side",
+      "prompt": "Does this communication directly mention a lease, rent, tenant, landlord, lessor, rental application, or leasing out for an owner or landlord? Do not count listing or selling language.",
+      "negative": "not leasing out",
+      "positive": "leasing out"
+    },
+    {
+      "name": "leasing_in_side",
+      "prompt": "Does this communication directly mention a lease, rent, tenant, lessee, tenant-side leasing, tenant search, rental application, or renting in? Do not count listing or selling language.",
+      "negative": "not leasing in",
+      "positive": "leasing in"
+    },
+    {
+      "name": "lead_stage",
+      "prompt": "Does this communication directly discuss a new lead, new prospect, or first inquiry?",
+      "negative": "not lead",
+      "positive": "lead"
+    },
+    {
+      "name": "listing_prep_stage",
+      "prompt": "Does this communication directly discuss preparing a listing, including listing paperwork, staging, photos, scans, or MLS launch prep?",
+      "negative": "not listing prep",
+      "positive": "listing prep"
+    },
+    {
+      "name": "listed_stage",
+      "prompt": "Does this communication say the property is currently already on the market? Answer yes only for already listed, currently listed, active now, live now on MLS, or on market now. The phrase ready to list means no.",
+      "negative": "not listed",
+      "positive": "listed"
+    },
+    {
+      "name": "feedback_stage",
+      "prompt": "Does this communication directly discuss feedback or comments from a showing, open house, or tour?",
+      "negative": "not feedback",
+      "positive": "feedback"
+    },
+    {
+      "name": "offer_stage",
+      "prompt": "Does this communication directly discuss an offer, offer document, or offer submission?",
+      "negative": "not offer",
+      "positive": "offer"
+    },
+    {
+      "name": "counteroffer",
+      "prompt": "Does this communication directly discuss a counteroffer, sign-back, countering, or offer negotiation back-and-forth?",
+      "negative": "not counteroffer",
+      "positive": "counteroffer"
+    },
+    {
+      "name": "accepted_stage",
+      "prompt": "Does this communication directly state that an offer has been accepted?",
+      "negative": "not accepted",
+      "positive": "accepted"
+    },
+    {
+      "name": "conditions_stage",
+      "prompt": "Does this communication directly discuss deal conditions, conditional status, waivers, or fulfillment of conditions?",
+      "negative": "not conditions",
+      "positive": "conditions"
+    },
+    {
+      "name": "representation_paperwork",
+      "prompt": "Does this communication directly discuss listing paperwork, representation paperwork, onboarding forms, listing agreements, buyer representation, or lease-listing paperwork?",
+      "negative": "not representation paperwork",
+      "positive": "representation paperwork"
+    },
+    {
+      "name": "transaction_paperwork",
+      "prompt": "Does this communication directly discuss transaction paperwork such as an agreement of purchase and sale, offer to lease, accepted offer documents, closing documents, signatures, or DocuSign?",
+      "negative": "not transaction paperwork",
+      "positive": "transaction paperwork"
+    },
+    {
+      "name": "lawyer_stage",
+      "prompt": "Does this communication directly mention a lawyer, solicitor, legal review, or legal handoff?",
+      "negative": "not lawyer",
+      "positive": "lawyer"
+    },
+    {
+      "name": "deposit_stage",
+      "prompt": "Does this communication directly mention a deposit?",
+      "negative": "not deposit",
+      "positive": "deposit"
+    },
+    {
+      "name": "closing_stage",
+      "prompt": "Does this communication directly discuss an upcoming closing date, title transfer, or completion date?",
+      "negative": "not closing",
+      "positive": "closing"
+    },
+    {
+      "name": "closed_stage",
+      "prompt": "Does this communication directly state that the deal has already closed or completed?",
+      "negative": "not closed",
+      "positive": "closed"
+    },
+    {
+      "name": "possession_handover",
+      "prompt": "Does this communication directly discuss keys, key handoff, possession, move-in, occupancy, or lease handover?",
+      "negative": "not handover",
+      "positive": "handover"
+    },
+    {
+      "name": "lost_stage",
+      "prompt": "Does this communication directly state that a deal was lost, cancelled, terminated, or fell through?",
+      "negative": "not lost",
+      "positive": "lost"
+    },
+    {
+      "name": "marketing_email",
+      "prompt": "Does this communication directly appear to be a promotional, newsletter, advertising, or sales-marketing communication?",
+      "negative": "not marketing",
+      "positive": "marketing"
+    },
+    {
+      "name": "admin_email",
+      "prompt": "Does this communication directly appear to be an internal admin, account, billing, system, or non-deal operations communication?",
+      "negative": "not admin",
+      "positive": "admin"
+    },
+    {
+      "name": "client_motivation",
+      "prompt": "Does this communication explicitly state the client's reason for wanting to buy, sell, lease, move, or change property? Answer no for generic interest without a stated reason.",
+      "negative": "not motivation",
+      "positive": "motivation"
+    },
+    {
+      "name": "client_timeline",
+      "prompt": "Does this communication explicitly mention a target date, deadline, urgency, move date, listing date, offer date, closing date, lease start date, or timing constraint?",
+      "negative": "not timeline",
+      "positive": "timeline"
+    },
+    {
+      "name": "budget_or_price_range",
+      "prompt": "Does this communication explicitly mention a budget, price range, list price target, purchase price target, rent target, affordability limit, payment limit, deposit amount, or offer price?",
+      "negative": "not budget",
+      "positive": "budget"
+    },
+    {
+      "name": "must_have_criteria",
+      "prompt": "Does this communication state concrete property requirements such as bedrooms, bathrooms, location, parking, school district, layout, size, condition, amenities, or accessibility needs?",
+      "negative": "not criteria",
+      "positive": "criteria"
+    },
+    {
+      "name": "deal_blocker",
+      "prompt": "Does this communication explicitly identify something that could stop, cancel, materially delay, or seriously threaten the deal or client workflow?",
+      "negative": "not blocker",
+      "positive": "blocker"
+    },
+    {
+      "name": "client_objection",
+      "prompt": "Does a client explicitly push back, hesitate, express concern, reject a recommendation, decline an option, or resist a proposed next step?",
+      "negative": "not objection",
+      "positive": "objection"
+    },
+    {
+      "name": "decision_maker_identified",
+      "prompt": "Does this communication explicitly identify who must approve, decide, sign off, be consulted, or give permission before the deal can move forward?",
+      "negative": "not decision maker",
+      "positive": "decision maker"
+    },
+    {
+      "name": "relationship_buyer_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is acting as a buyer or purchaser in a real estate transaction?",
+      "negative": "not buyer relationship",
+      "positive": "buyer relationship"
+    },
+    {
+      "name": "relationship_seller_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is acting as a seller, owner selling, or listing client in a real estate transaction?",
+      "negative": "not seller relationship",
+      "positive": "seller relationship"
+    },
+    {
+      "name": "relationship_lessor_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is acting as a landlord, owner, or lessor leasing a property out?",
+      "negative": "not lessor relationship",
+      "positive": "lessor relationship"
+    },
+    {
+      "name": "relationship_tenant_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is acting as a tenant, renter, lessee, or applicant trying to lease a property?",
+      "negative": "not tenant relationship",
+      "positive": "tenant relationship"
+    },
+    {
+      "name": "relationship_lawyer_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is a lawyer, solicitor, paralegal, law clerk, or legal representative for the transaction?",
+      "negative": "not lawyer relationship",
+      "positive": "lawyer relationship"
+    },
+    {
+      "name": "relationship_lender_revealed",
+      "prompt": "Does this communication explicitly reveal that a named person, sender, recipient, client, or counterparty is a lender, mortgage broker, bank contact, financing contact, or mortgage representative for the transaction?",
+      "negative": "not lender relationship",
+      "positive": "lender relationship"
+    },
+    {
+      "name": "next_step_committed",
+      "prompt": "Does a party explicitly commit to doing a concrete future action such as calling, meeting, sending, signing, reviewing, paying, confirming, scheduling, or following up? Answer no for requests without a commitment.",
+      "negative": "not next step committed",
+      "positive": "next step committed"
+    },
+    {
+      "name": "follow_up_needed",
+      "prompt": "Does this communication explicitly ask or require the agent or team to take a concrete next action after this message, such as reply, send, schedule, confirm, review, update, chase, decide, or answer? Answer no for informational updates that require no action.",
+      "negative": "not follow up",
+      "positive": "follow up"
+    },
+    {
+      "name": "waiting_on_client",
+      "prompt": "Does this communication explicitly say or clearly show progress is waiting on a client to provide information, availability, documents, signatures, approval, funds, payment, or a decision?",
+      "negative": "not waiting on client",
+      "positive": "waiting on client"
+    },
+    {
+      "name": "waiting_on_third_party",
+      "prompt": "Does this communication explicitly say or clearly show progress is waiting on a lender, lawyer, co-op agent, landlord, tenant, inspector, appraiser, condo board, brokerage, municipality, or other non-client third party?",
+      "negative": "not waiting on third party",
+      "positive": "waiting on third party"
+    },
+    {
+      "name": "appointment_scheduling",
+      "prompt": "Does this communication propose, schedule, reschedule, confirm, cancel, or ask availability for a meeting, call, showing, inspection, appraisal, walkthrough, signing, key handoff, or other appointment?",
+      "negative": "not scheduling",
+      "positive": "scheduling"
+    },
+    {
+      "name": "document_request",
+      "prompt": "Does someone explicitly request a document, signature, form, disclosure, agreement, ID, statement, receipt, certificate, supporting file, or other paperwork?",
+      "negative": "not document request",
+      "positive": "document request"
+    },
+    {
+      "name": "document_completed",
+      "prompt": "Does this communication explicitly say a document, signature, form, disclosure, agreement, receipt, certificate, or supporting file was signed, submitted, completed, uploaded, received, reviewed, sent, or attached as complete?",
+      "negative": "not document completed",
+      "positive": "document completed"
+    },
+    {
+      "name": "condition_risk",
+      "prompt": "Does this communication explicitly mention a condition, contingency, waiver, extension, fulfillment issue, or unresolved conditional requirement that could affect whether the deal becomes firm or closes?",
+      "negative": "not condition risk",
+      "positive": "condition risk"
+    },
+    {
+      "name": "inspection_issue",
+      "prompt": "Does this communication explicitly mention inspection findings, repairs, deficiencies, damage, walkthrough issues, property condition concerns, or something found during inspection?",
+      "negative": "not inspection issue",
+      "positive": "inspection issue"
+    },
+    {
+      "name": "financing_risk",
+      "prompt": "Does this communication explicitly mention mortgage approval risk, appraisal risk, lender delay, interest rate concern, down payment issue, financing condition trouble, funds problem, or affordability concern?",
+      "negative": "not financing risk",
+      "positive": "financing risk"
+    },
+    {
+      "name": "negotiation_signal",
+      "prompt": "Does this communication include an explicit negotiation move, concession, counter, ask, leverage point, deadline, threat, price change, offer strategy, or recommendation about how to negotiate?",
+      "negative": "not negotiation signal",
+      "positive": "negotiation signal"
+    },
+    {
+      "name": "relationship_temperature",
+      "prompt": "Does this communication explicitly show positive momentum, frustration, distrust, confusion, anxiety, urgency, dissatisfaction, gratitude, relief, or emotional escalation from a client or counterparty?",
+      "negative": "not relationship temperature",
+      "positive": "relationship temperature"
+    },
+    {
+      "name": "referral_or_repeat_business",
+      "prompt": "Does this communication explicitly mention a referral, past client, repeat business, future business, testimonial, introduction, recommendation, or another potential lead?",
+      "negative": "not referral",
+      "positive": "referral"
+    },
+    {
+      "name": "application_pending",
+      "prompt": "Does this communication directly say a rental application was just submitted or received and is still awaiting a decision? Answer no if it states the application was approved, accepted, rejected, or declined.",
+      "negative": "not application pending",
+      "positive": "application pending"
+    },
+    {
+      "name": "application_decided",
+      "prompt": "Does this communication directly state that a rental application was approved, accepted, rejected, or declined?",
+      "negative": "not application decided",
+      "positive": "application decided"
+    },
+    {
+      "name": "application_outcome",
+      "prompt": "If this communication states a rental application decision, was the outcome an approval or acceptance (rather than a rejection or decline)? Answer no for a rejection or decline, unclear if no decision is stated.",
+      "negative": "application rejected",
+      "positive": "application approved"
+    },
+    {
+      "name": "showing_requested_signal",
+      "prompt": "Does this communication directly ask for, request, or book a showing or viewing that has not happened yet? Answer no if it discusses a showing that already took place.",
+      "negative": "not showing requested",
+      "positive": "showing requested"
+    },
+    {
+      "name": "showing_attended_signal",
+      "prompt": "Does this communication directly indicate that a showing, viewing, or tour has already taken place or just finished?",
+      "negative": "not showing attended",
+      "positive": "showing attended"
+    },
+    {
+      "name": "mortgage_preapproval_signal",
+      "prompt": "Does this communication directly state that a mortgage pre-approval was requested, issued, or received? Answer no for general budget talk or tenant credit and reference checks.",
+      "negative": "not preapproval",
+      "positive": "preapproval"
+    },
+    {
+      "name": "deal_now_firm",
+      "prompt": "Does this communication directly state that the deal is now firm or unconditional, or that all conditions have been satisfied or waived?",
+      "negative": "not firm",
+      "positive": "firm"
+    },
+    {
+      "name": "lease_agreement_form",
+      "prompt": "Does this communication reference an Agreement to Lease, Offer to Lease, Form 410, or Ontario Standard Lease?",
+      "negative": "not lease form",
+      "positive": "lease form"
+    },
+    {
+      "name": "statement_of_adjustments",
+      "prompt": "Does this communication reference a Statement of Adjustments or trust ledger?",
+      "negative": "not soa",
+      "positive": "soa"
+    },
+    {
+      "name": "status_certificate",
+      "prompt": "Does this communication reference a status certificate or condo documents being requested or reviewed?",
+      "negative": "not status cert",
+      "positive": "status cert"
+    },
+    {
+      "name": "title_document",
+      "prompt": "Does this communication reference a title search, title insurance, transfer, or deed?",
+      "negative": "not title",
+      "positive": "title"
+    },
+    {
+      "name": "mortgage_commitment_doc",
+      "prompt": "Does this communication reference a lender's written mortgage commitment or final financing-approval letter? Answer no for generic pre-approval chatter.",
+      "negative": "not commitment",
+      "positive": "commitment"
+    },
+    {
+      "name": "photography_or_staging",
+      "prompt": "Does this communication discuss listing photography, videography, or staging?",
+      "negative": "not media or staging",
+      "positive": "media or staging"
+    },
+    {
+      "name": "signage_or_lockbox",
+      "prompt": "Does this communication discuss for-sale or for-lease signage, or a lockbox install or removal?",
+      "negative": "not signage or lockbox",
+      "positive": "signage or lockbox"
+    },
+    {
+      "name": "home_inspection_event",
+      "prompt": "Does this communication discuss booking, scheduling, or completing a home inspection appointment? Answer no for inspection findings, repairs, or deficiencies.",
+      "negative": "not inspection event",
+      "positive": "inspection event"
+    },
+    {
+      "name": "appraisal_event",
+      "prompt": "Does this communication discuss ordering or completing a property appraisal?",
+      "negative": "not appraisal",
+      "positive": "appraisal"
+    },
+    {
+      "name": "cleaning_or_moving",
+      "prompt": "Does this communication discuss cleaning, junk removal, or movers tied to a property's possession, move-in, or move-out?",
+      "negative": "not cleaning or moving",
+      "positive": "cleaning or moving"
+    },
+    {
+      "name": "utilities_or_address_change",
+      "prompt": "Does this communication discuss utility transfer, address change, or move-in logistics tied to a real estate transaction?",
+      "negative": "not move logistics",
+      "positive": "move logistics"
+    },
+    {
+      "name": "references_completed_step_in_text",
+      "prompt": "Does this communication's wording refer back to a step already completed, such as 'since we signed', 'now that it's firm', or 'after closing'? Judge only from the words in this message.",
+      "negative": "no prior reference",
+      "positive": "references prior"
+    },
+    {
+      "name": "anticipates_future_milestone",
+      "prompt": "Does this communication's wording look ahead to an upcoming step not yet reached, such as 'once conditions are waived' or 'before closing'? Judge only from the words in this message.",
+      "negative": "no future reference",
+      "positive": "anticipates future"
+    },
+    {
+      "name": "stage_regression_signal",
+      "prompt": "Does this communication indicate the deal moved backward without ending, such as back on market, re-listing, or re-opening negotiation after an acceptance? Answer no for a deal that fully fell through or was terminated.",
+      "negative": "no regression",
+      "positive": "regression"
+    },
+    {
+      "name": "explicit_stage_statement",
+      "prompt": "Does this communication explicitly name the deal's current stage, such as 'we're firm now', 'still just searching', 'under contract', or 'waiting to close'?",
+      "negative": "no explicit stage",
+      "positive": "explicit stage"
+    },
+    {
+      "name": "deadline_or_irrevocable",
+      "prompt": "Does this communication state an irrevocable offer deadline, a conditional-period end date, or a firm date and time tied to the deal?",
+      "negative": "no deadline",
+      "positive": "deadline"
+    },
+    {
+      "name": "mls_status_change",
+      "prompt": "Does this communication report a listing status change such as a price change, suspended, expired, back on market, or sold-conditional?",
+      "negative": "not status change",
+      "positive": "status change"
+    },
+    {
+      "name": "multiple_offers_competition",
+      "prompt": "Does this communication mention multiple or competing offers, a bidding war, or an offer-presentation deadline for several buyers?",
+      "negative": "not competition",
+      "positive": "competition"
+    },
+    {
+      "name": "lease_renewal_or_termination",
+      "prompt": "Does this communication discuss a lease renewal, an N-form notice, a termination, or an end-of-term for an existing tenancy?",
+      "negative": "not renewal or termination",
+      "positive": "renewal or termination"
+    },
+    {
+      "name": "key_or_access_arrangement",
+      "prompt": "Does this communication arrange pre-occupancy access or a lease key handoff, as distinct from a sale possession or closing handover?",
+      "negative": "not access",
+      "positive": "access"
+    }
+  ]
+}

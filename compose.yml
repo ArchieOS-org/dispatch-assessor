@@ -1,0 +1,84 @@
+name: closingthreads-db
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: closingthreads-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-closingthreads}
+      POSTGRES_USER: ${POSTGRES_USER:-closingthreads}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    ports:
+      - "${POSTGRES_BIND_ADDR:-100.64.0.1}:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - closingthreads-db
+
+  norestic:
+    build:
+      context: ../norestic
+    image: closingthreads-norestic:local
+    container_name: closingthreads-norestic
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RESTIC_REPOSITORY: /repo
+      RESTIC_PASSWORD_FILE: /run/secrets/norestic_restic_password
+      NORESTIC_ADMIN_TOKEN_FILE: /run/secrets/norestic_admin_token
+      NORESTIC_APP_NAME: ClosingThreads Postgres
+      NORESTIC_APP_SUBTITLE: Local Postgres dump and rollback snapshots
+      NORESTIC_DOWNLOAD_PREFIX: closingthreads-postgres
+      NORESTIC_DATA_DIR: /source
+      NORESTIC_STAGING_DIR: /staging/current
+      NORESTIC_BACKUP_INTERVAL_SECONDS: ${NORESTIC_BACKUP_INTERVAL_SECONDS:-21600}
+      NORESTIC_BACKUP_ON_START: ${NORESTIC_BACKUP_ON_START:-true}
+      NORESTIC_RESTIC_HOST: closingthreads-local
+      NORESTIC_RESTIC_TAGS: closingthreads,postgres,local
+      NORESTIC_DESTINATION_NAME: ClosingThreads local restic repository
+      NORESTIC_DESTINATION_DETAIL: /repo
+      NORESTIC_DESTINATION_TRANSPORT: local
+      NORESTIC_DB_DUMP_PATH: db/closingthreads.sql.gz
+      NORESTIC_DB_DUMP_COMMAND: 'PGPASSWORD="$$(cat /run/secrets/postgres_password)" pg_dump --host postgres --port 5432 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" --clean --if-exists --no-owner --no-acl | gzip -c > "$$NORESTIC_DB_DUMP_OUTPUT"'
+      POSTGRES_DB: ${POSTGRES_DB:-closingthreads}
+      POSTGRES_USER: ${POSTGRES_USER:-closingthreads}
+    ports:
+      - "${NORESTIC_BIND_ADDR:-100.64.0.1}:${NORESTIC_PORT:-8088}:8080"
+    volumes:
+      - ./backups/source:/source:ro
+      - ./backups/restic-repo:/repo
+      - ./backups/staging:/staging
+    secrets:
+      - postgres_password
+      - norestic_restic_password
+      - norestic_admin_token
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+    networks:
+      - closingthreads-db
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  norestic_restic_password:
+    file: ./secrets/norestic_restic_password
+  norestic_admin_token:
+    file: ./secrets/norestic_admin_token
+
+networks:
+  closingthreads-db:
+    name: closingthreads-db
